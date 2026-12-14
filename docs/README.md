@@ -22,6 +22,9 @@ This is the single source of truth for which Markdown files exist in the reposit
 | `CLAUDE.md` | Instructions for Claude Code, including mandatory Markdown rules | Claude Code, developers | Active |
 | `CHANGELOG.md` | Record of notable changes and scope changes | Everyone | Active |
 | `DocVault-Playbook.md` | Project lead's operating guide: what to ask Claude Code and what only the lead can do | Project lead | Draft |
+| `backend/README.md` | Backend setup, structure, commands | Developers | Draft |
+| `frontend/README.md` | Frontend setup, structure, commands | Developers | Draft |
+| `infra/README.md` | Infrastructure code layout and apply procedure | Developers | Draft |
 | `docs/README.md` | This index and Markdown registry | Everyone | Active |
 | `docs/REQUIREMENTS.md` | Functional and non-functional requirements with stable IDs | Everyone | Draft |
 | `docs/ROADMAP.md` | Phases, scope per phase, exit criteria | Project lead, developers | Draft |
@@ -50,9 +53,6 @@ This is the single source of truth for which Markdown files exist in the reposit
 
 | Path | Purpose | Create when |
 | --- | --- | --- |
-| `backend/README.md` | Backend setup, structure, commands | Backend scaffolded (Phase 0) |
-| `frontend/README.md` | Frontend setup, structure, commands | Frontend scaffolded (Phase 0) |
-| `infra/README.md` | Infrastructure code layout and apply procedure | IaC started (Phase 0) |
 | `docs/RUNBOOK.md` | Operations: incidents, restore, rotate secrets, disable a user | Before first production deploy (Phase 1) |
 | `docs/WORKFLOWS.md` | Approval workflow design | Before Phase 2 workflow work |
 | `docs/RETENTION.md` | Retention and legal-hold design | Before Phase 3 |

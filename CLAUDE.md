@@ -1,6 +1,6 @@
 # CLAUDE.md: Project Guide for Claude Code
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [docs/README.md](docs/README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [docs/README.md](docs/README.md)
 
 This file is read at the start of every Claude Code session. Keep it short and accurate. Detail lives in `docs/`.
 
@@ -53,15 +53,15 @@ These rules exist so that no Markdown file is ever orphaned, stale or ambiguous.
 
 ## 5. Commands
 
-The codebase is not scaffolded yet. The commands below are the intended interface; update this section as each becomes real (and mark it in the same change).
+The backend and frontend skeletons exist. Commands marked "Written, not yet verified" exist in the repo but have not been run end to end yet; update this section as each is verified (and mark it in the same change).
 
 | Purpose | Command | State |
 | --- | --- | --- |
 | Check Markdown registry | `python scripts/check_markdown_index.py` | Available |
-| Start local stack | `docker compose up` | Planned |
-| Run backend tests | `docker compose run --rm backend pytest` | Planned |
-| Run frontend tests | `npm --prefix frontend test` | Planned |
-| Apply migrations | `docker compose run --rm backend alembic upgrade head` | Planned |
+| Start local stack (copy `.env.example` to `.env` first) | `docker compose up --build` | Written, not yet verified |
+| Run backend tests | `docker compose run --rm backend pytest` (or `pytest` in `backend/`) | Available outside Docker; in Docker not yet verified |
+| Run frontend tests | `npm --prefix frontend test` | Available |
+| Apply migrations | `docker compose run --rm backend alembic upgrade head` | Written, not yet verified (no migrations exist yet) |
 
 ## 6. Session discipline
 

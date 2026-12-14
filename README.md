@@ -1,12 +1,12 @@
 # DocVault
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [docs/README.md](docs/README.md), [CLAUDE.md](CLAUDE.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [docs/README.md](docs/README.md), [CLAUDE.md](CLAUDE.md)
 
 DocVault is an internal document management system for a single organization: upload, version, organize, secure and search documents, with approval workflows, audit trail and retention rules arriving in later phases.
 
 ## Status
 
-Documentation phase: requirements and decisions are settled (see [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md)); the code has not been scaffolded yet. Next is Phase 0 in [docs/ROADMAP.md](docs/ROADMAP.md). Built by one developer with Claude Code, on AWS region `ap-south-1`, with a budget of about $100 per month.
+Phase 0 in progress: requirements and decisions are settled (see [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md)); backend and frontend skeletons, the local Docker Compose stack and CI exist, with no features yet. Next is the rest of Phase 0 in [docs/ROADMAP.md](docs/ROADMAP.md). Built by one developer with Claude Code, on AWS region `ap-south-1`, with a budget of about $100 per month.
 
 ## Stack
 
@@ -34,7 +34,7 @@ Documentation phase: requirements and decisions are settled (see [docs/OPEN_QUES
 | Find any Markdown file | [docs/README.md](docs/README.md) |
 | Work with Claude Code | [CLAUDE.md](CLAUDE.md) |
 
-## Planned repository layout
+## Repository layout
 
 ```text
 .
@@ -47,7 +47,8 @@ Documentation phase: requirements and decisions are settled (see [docs/OPEN_QUES
 ├── infra/                    # Infrastructure as code
 ├── scripts/                  # Repo tooling (Markdown registry check, etc.)
 ├── docker-compose.yml        # Local development stack
+├── .env.example              # Template for local .env (never commit .env)
 └── .github/workflows/        # CI/CD
 ```
 
-Directories other than `docs/` and `scripts/` do not exist yet.
+`infra/` currently holds only a README; the Terraform code comes after the verification spike.
