@@ -14,6 +14,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Added
 
+- 2026-12-14: Repository scaffold: `backend/` (FastAPI app factory, settings, async DB session, Alembic environment, health endpoints, placeholder worker, tests), `frontend/` (Vite, React, TypeScript, Tailwind, Vitest), `docker-compose.yml`, `.env.example`, `infra/README.md`, and a GitHub Actions CI workflow (Markdown registry, backend, frontend). Frontend lint uses oxlint (Vite template default) rather than ESLint. Image scan, coverage gate and shadcn/ui setup are still to do.
 - 2026-12-10: Initial documentation set: requirements, architecture, data model, API design, security, infrastructure, development guide, testing strategy, roadmap, glossary, open questions, ADRs 0001-0006.
 - 2026-12-10: `CLAUDE.md` with mandatory Markdown documentation rules.
 - 2026-12-10: `docs/README.md` Markdown registry and `scripts/check_markdown_index.py` enforcement script.
