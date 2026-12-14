@@ -1,10 +1,10 @@
 # DocVault Playbook: driving the project from start to finish
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** repo docs; `docs/ROADMAP.md` is the source of truth for scope and order
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** repo docs; `docs/ROADMAP.md` is the source of truth for scope and order
 
 ## 0. How to use this playbook
 
-- This is **your** operating guide: what to ask Claude Code, and what only you can do. It lives outside git on purpose, so you can reorder, tick boxes and add notes freely.
+- This is **your** operating guide: what to ask Claude Code, and what only you can do. It lives in the repository root and is registered in `docs/README.md`; reorder, tick boxes and add notes freely, but commit changes through a PR.
 - **The repo docs always win.** Scope, order, requirements and decisions live in `docs/` (ROADMAP, REQUIREMENTS, ADRs, OPEN_QUESTIONS). If this file disagrees with them, fix this file.
 - **Never record a decision only here.** Decisions go into the repo through Claude Code (ADR or OPEN_QUESTIONS), otherwise Claude cannot see them.
 - If you ever move this file into the repo, it must be registered in `docs/README.md` and keep the header line above.

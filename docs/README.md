@@ -1,6 +1,6 @@
 # Documentation Index and Markdown Registry
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
 
 This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below; `scripts/check_markdown_index.py` verifies this and runs in CI.
 
@@ -21,6 +21,7 @@ This is the single source of truth for which Markdown files exist in the reposit
 | `README.md` | Project overview, stack, where to start | Everyone | Draft |
 | `CLAUDE.md` | Instructions for Claude Code, including mandatory Markdown rules | Claude Code, developers | Active |
 | `CHANGELOG.md` | Record of notable changes and scope changes | Everyone | Active |
+| `DocVault-Playbook.md` | Project lead's operating guide: what to ask Claude Code and what only the lead can do | Project lead | Draft |
 | `docs/README.md` | This index and Markdown registry | Everyone | Active |
 | `docs/REQUIREMENTS.md` | Functional and non-functional requirements with stable IDs | Everyone | Draft |
 | `docs/ROADMAP.md` | Phases, scope per phase, exit criteria | Project lead, developers | Draft |
