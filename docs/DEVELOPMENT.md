@@ -1,0 +1,81 @@
+# Development Guide
+
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
+
+The repository is not scaffolded yet. Sections marked *planned* describe the intended workflow; update them as things become real.
+
+## 1. Prerequisites
+
+- Docker and Docker Compose
+- Python 3.12 (only for tooling outside containers, such as `scripts/check_markdown_index.py`)
+- Node.js LTS (for frontend tooling outside containers)
+- Git and a GitHub account; GitHub Actions is the CI
+- AWS CLI with an SSO profile for the single AWS account (region `ap-south-1`)
+- Network access to the shared **dev Cognito user pool**: local development signs in through it ([ADR-0008](adr/0008-browser-and-local-development-authentication.md)). There is no offline auth mode.
+
+## 2. Getting started (planned)
+
+```bash
+cp .env.example .env          # local-only values; never commit .env
+docker compose up --build     # db, localstack, backend, worker, frontend
+docker compose run --rm backend alembic upgrade head
+```
+
+Frontend on `http://localhost:5173` (this exact origin is the allowed callback URL in the dev Cognito pool), API on `http://localhost:8000` (OpenAPI at `/docs`). Ports may change; this file and the Cognito app client must be updated if they do. `.env` must hold the dev Cognito pool and client IDs (never secrets in git). Locally the worker uses the fake OCR provider and fake malware scanner.
+
+## 3. Repository layout
+
+See the layout in [../README.md](../README.md). Backend and frontend internal structure is in [ARCHITECTURE.md](ARCHITECTURE.md) sections 4 and 5.
+
+## 4. Branching and commits
+
+- Trunk-based: short-lived branches from `main`, merged by PR with squash. `main` is protected; CI must pass.
+- Branch names: `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`, `chore/<short-name>`.
+- Commit messages follow Conventional Commits: `feat(documents): add version restore`.
+- Reference requirement IDs in PR descriptions (for example `FR-DOC-005`).
+
+## 5. Code standards
+
+| Area | Tools and rules |
+| --- | --- |
+| Python | `ruff` (lint and format), `mypy --strict` on `app/`, type hints required |
+| TypeScript | `tsc --strict`, ESLint, Prettier; no `any` without a comment |
+| UI | Tailwind CSS and shadcn/ui components ([ADR-0009](adr/0009-ui-stack-tailwind-shadcn.md)); English only |
+| SQL | Only through SQLAlchemy; migrations reviewed like code |
+| Naming | Python `snake_case`; React components `PascalCase`; files `kebab-case` in frontend features |
+| Errors | Raise domain exceptions in services; map to problem+json in one place |
+| Logging | Structured; never log tokens, secrets or document content |
+
+## 6. Database migrations
+
+1. Change the SQLAlchemy model.
+2. `alembic revision --autogenerate -m "short description"` and review the result by hand.
+3. Migrations must be backward compatible with the previous release (expand, then contract).
+4. Update [DATA_MODEL.md](DATA_MODEL.md) in the same PR.
+
+## 7. Configuration
+
+All configuration is environment variables validated at startup. Document each variable in `.env.example` (once it exists) with a comment. Secrets are never defaulted in code.
+
+## 8. Pull request checklist
+
+- [ ] Tests added or updated, including permission tests for new endpoints
+- [ ] Lint, type check and tests pass locally
+- [ ] Docs updated where behavior, API, data model or infrastructure changed
+- [ ] Any new or moved Markdown file is registered in `docs/README.md`; `python scripts/check_markdown_index.py` passes
+- [ ] New decisions captured as an ADR; open questions updated
+- [ ] `CHANGELOG.md` entry for user-visible or scope changes
+- [ ] Audit event written for every state-changing action
+
+## 9. Working with Claude Code
+
+- `CLAUDE.md` is loaded automatically; keep it accurate and short.
+- Start a session by naming the requirement IDs or phase you are working on.
+- Ask Claude to read the relevant docs first; do not paste large context that already lives in `docs/`.
+- If a task hits an open question, Claude should stop and ask, then record the answer in `docs/OPEN_QUESTIONS.md`.
+- At the end of each session Claude reports which docs it changed. Review those diffs like code.
+- Prefer small, reviewable tasks (one slice from the roadmap) over large rewrites.
+
+## 10. Definition of done
+
+A change is done when it is merged to `main` with passing CI, has tests, has its documentation updated (including the Markdown registry), and is deployable to staging.

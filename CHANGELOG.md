@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Requirement or scope changes must be recorded here (see rule 9 in [CLAUDE.md](CLAUDE.md)).
+
+## [Unreleased]
+
+### Changed
+
+- 2026-12-10: Resolved 17 of 18 open questions (R-010 to R-026): product name DocVault; region `ap-south-1`; Terraform; SPA PKCE with in-memory tokens; shared dev Cognito pool; 100 MB uploads; GuardDuty malware scanning; internal-only sharing; no locking; sequential workflows; in-app and email notifications; English only; Tailwind and shadcn/ui; GitHub Actions; no import; Cognito-only users; one developer, no deadline, $100/month budget. Only OQ-012 (retention rules) remains open, plus new OQ-019 (is the budget the total).
+- 2026-12-10: Added FR-DOC-010 (malware scan), FR-WF-006 (in-app notifications), NFR-COST-001. FR-WF-005 raised to Must. NFR-AVAIL-001 relaxed to best effort (single-AZ) because of the budget.
+- 2026-12-10: Added ADR-0007 (cost-constrained deployment profile, Proposed), ADR-0008 (authentication, Accepted), ADR-0009 (UI stack, Accepted). ADR-0006 promoted to Accepted. ADR-0005 updated for GuardDuty scanning.
+- 2026-12-10: INFRASTRUCTURE rewritten for the budget (no NAT, no WAF, single-AZ RDS, ephemeral staging); SECURITY gained compensating controls; ARCHITECTURE upload flow now includes the malware scan; DATA_MODEL gained `quarantined` upload status.
+- 2026-12-10: Added Phase 0 verification tasks V-001 to V-005 to OPEN_QUESTIONS and ROADMAP.
+
+### Added
+
+- 2026-12-10: Initial documentation set: requirements, architecture, data model, API design, security, infrastructure, development guide, testing strategy, roadmap, glossary, open questions, ADRs 0001-0006.
+- 2026-12-10: `CLAUDE.md` with mandatory Markdown documentation rules.
+- 2026-12-10: `docs/README.md` Markdown registry and `scripts/check_markdown_index.py` enforcement script.

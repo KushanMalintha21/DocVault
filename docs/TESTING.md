@@ -1,0 +1,61 @@
+# Testing Strategy
+
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [DEVELOPMENT.md](DEVELOPMENT.md), [SECURITY.md](SECURITY.md), [REQUIREMENTS.md](REQUIREMENTS.md)
+
+## 1. Principles
+
+- Tests trace to requirements: name or tag tests with the requirement ID (for example `FR-ACL-003`).
+- Access control is the highest-risk area and gets the most rigorous testing.
+- Tests run locally with Docker Compose and in CI without any AWS account (NFR-PORT-001).
+
+## 2. Test layers
+
+| Layer | Scope | Tools |
+| --- | --- | --- |
+| Unit (backend) | Services, permission logic, validators, extraction helpers | `pytest` |
+| Integration (backend) | API with a real PostgreSQL and emulated S3/SQS | `pytest`, `httpx`, Testcontainers or Compose Postgres, LocalStack or `moto` |
+| Contract | API conforms to its OpenAPI schema; frontend client generated from it | Schema checks in CI, optionally Schemathesis |
+| Unit (frontend) | Components, hooks, auth module | Vitest, Testing Library |
+| End to end | Critical user journeys against the full Compose stack | Playwright |
+| Security | Permission matrix, upload validation, dependency and image scans | `pytest`, `pip-audit`, `npm audit`, Trivy |
+| Performance | Search and folder listing at target scale | k6 or Locust, run before release |
+
+## 3. Permission test matrix (mandatory)
+
+For each endpoint, tests cover this grid of actors against a resource:
+
+| Actor | Expected |
+| --- | --- |
+| Unauthenticated | 401 |
+| Inactive user | 401 or 403 |
+| Global Viewer with Editor grant | Read allowed, write denied (cap rule) |
+| Member with no grant | Denied (404 or 403 per API rules) |
+| Member with Viewer / Editor / Owner grant | Allowed only for actions at or below the grant |
+| Group-granted member | Same as direct grant |
+| Inherited vs broken inheritance | Parent grant applies only when inheritance is on |
+| Admin | Allowed |
+
+Search tests additionally verify that unauthorized documents, counts and snippets never appear.
+
+## 4. What is mocked
+
+| Dependency | Unit and integration | Staging |
+| --- | --- | --- |
+| S3, SQS | LocalStack or `moto` | Real |
+| Textract | Fake `OcrProvider` returning fixed text | Real, small smoke test |
+| Cognito | Test JWTs signed with a test key and a stubbed JWKS (tests never need the network) | Real (production-like pool) |
+| Malware scanner | Fake scanner reporting clean, infected, unsupported or failed on demand; tests cover quarantine and rejection paths (FR-DOC-010) | Real GuardDuty Malware Protection, with the EICAR test file |
+| Clock and IDs | Injectable | n/a |
+
+## 5. Test data
+
+- Small fixture set in `backend/tests/fixtures/`: text PDF, scanned PDF, docx, xlsx, png, an oversized file, a mislabeled file (wrong extension), an empty file.
+- Factories for users, folders, documents and ACL entries; no shared mutable fixtures between tests.
+
+## 6. CI gates
+
+A pull request cannot merge unless: lint and type checks pass, all unit and integration tests pass, backend business-logic coverage is at least 80% (NFR-MNT-001), frontend tests pass, the Markdown registry check passes, and the dependency and image scans report no high or critical findings without a recorded exception.
+
+## 7. Release checks
+
+Before each production release: e2e suite green on staging, migration applied on a copy of production data shape, search performance within NFR-PERF-001, and (for Phase 1) a backup restore rehearsal.
