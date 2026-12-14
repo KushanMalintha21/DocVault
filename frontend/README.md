@@ -12,11 +12,11 @@ Skeleton only: a page showing the product name, React Router and TanStack Query 
 
 Run from `frontend/` (or use the Compose stack, which serves the dev server on `http://localhost:5173`):
 
-| Purpose | Command |
-| --- | --- |
-| Dev server | `npm run dev` |
-| Tests | `npm test` |
-| Lint | `npm run lint` (oxlint) |
+| Purpose            | Command                                              |
+| ------------------ | ---------------------------------------------------- |
+| Dev server         | `npm run dev`                                        |
+| Tests              | `npm test`                                           |
+| Lint               | `npm run lint` (oxlint)                              |
 | Format check / fix | `npm run format:check` / `npm run format` (Prettier) |
-| Type check | `npm run typecheck` |
-| Production build | `npm run build` |
+| Type check         | `npm run typecheck`                                  |
+| Production build   | `npm run build`                                      |
