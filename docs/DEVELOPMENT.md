@@ -1,6 +1,6 @@
 # Development Guide
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
 
 The repository is not scaffolded yet. Sections marked *planned* describe the intended workflow; update them as things become real.
 
@@ -29,10 +29,21 @@ See the layout in [../README.md](../README.md). Backend and frontend internal st
 
 ## 4. Branching and commits
 
-- Trunk-based: short-lived branches from `main`, merged by PR with squash. `main` is protected; CI must pass.
+- Trunk-based: short-lived branches from `main`, merged by PR with squash. `main` is protected; CI must pass (once CI exists, see "Branch protection" below).
+- **You cannot push directly to `main`.** Create a branch, push it, open a PR and squash-merge it:
+  ```bash
+  git switch -c docs/short-name
+  git push -u origin docs/short-name   # then open a PR on GitHub and squash-merge
+  ```
 - Branch names: `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`, `chore/<short-name>`.
 - Commit messages follow Conventional Commits: `feat(documents): add version restore`.
 - Reference requirement IDs in PR descriptions (for example `FR-DOC-005`).
+
+### Branch protection
+
+The repository is public. A ruleset named `protect-main` (GitHub: Settings → Rules → Rulesets) is active on the default branch with these rules: restrict deletions, block force pushes, require a pull request (0 required approvals, squash merge only) and require linear history. The bypass list is empty.
+
+**To do once CI exists:** edit the `protect-main` ruleset and enable **Require status checks to pass**, then pick the GitHub Actions job names. GitHub offers a check only after that workflow has run at least once, so merge the CI workflow first, let it run, then add the checks. Remove this to-do when done.
 
 ## 5. Code standards
 
