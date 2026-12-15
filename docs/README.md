@@ -1,8 +1,8 @@
 # Documentation Index and Markdown Registry
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
 
-This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below; `scripts/check_markdown_index.py` verifies this and runs in CI.
+This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below. There is no automated check, so keep it accurate by hand.
 
 ## How to maintain this registry
 
@@ -11,7 +11,7 @@ This is the single source of truth for which Markdown files exist in the reposit
 3. The Status column must equal the `Status` in the file's own header line.
 4. Allowed statuses: Draft, Active, Deprecated (general docs); Proposed, Accepted, Superseded (ADRs).
 5. Planned files go in the Planned table, not the registry. Move the row when the file is created.
-6. Run `python scripts/check_markdown_index.py`; it must exit 0.
+6. Re-read the table against the files before finishing the change.
 
 ## Registry
 

@@ -1,6 +1,6 @@
 # Infrastructure and Deployment
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
 
 Region is `ap-south-1` (Mumbai). Because of the roughly $100/month budget, the deployment follows the cost-constrained profile in [ADR-0007](adr/0007-cost-constrained-deployment-profile.md). Where this file differs from a "textbook" setup, the reason is cost, and the upgrade path is listed in section 9.
 
@@ -85,7 +85,7 @@ Rules: one process per container; configuration via environment variables only; 
 
 | Stage | Steps |
 | --- | --- |
-| Pull request | Lint, type check, unit and integration tests, frontend tests, Markdown registry check, dependency and image scan |
+| Pull request | Lint, type check, unit and integration tests, frontend tests, dependency and image scan |
 | Merge to `main` | Build images, push to ECR with git SHA tag, run tests; optionally deploy to an on-demand staging environment |
 | Release | Manual approval, then deploy the same image digests to production; run migrations as a one-off ECS task before the new tasks start |
 

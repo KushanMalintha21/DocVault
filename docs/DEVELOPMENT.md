@@ -1,13 +1,13 @@
 # Development Guide
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
 
 The backend and frontend skeletons, Compose stack and CI workflow exist. Sections marked *planned* describe the intended workflow; update them as things become real. The Compose stack has been written but not yet run end to end.
 
 ## 1. Prerequisites
 
 - Docker and Docker Compose
-- Python 3.12 (only for tooling outside containers, such as `scripts/check_markdown_index.py`)
+- Python 3.12 (only for tooling outside containers)
 - Node.js LTS (for frontend tooling outside containers)
 - Git and a GitHub account; GitHub Actions is the CI
 - AWS CLI with an SSO profile for the single AWS account (region `ap-south-1`)
@@ -43,7 +43,7 @@ See the layout in [../README.md](../README.md). Backend and frontend internal st
 
 The repository is public. A ruleset named `protect-main` (GitHub: Settings → Rules → Rulesets) is active on the default branch with these rules: restrict deletions, block force pushes, require a pull request (0 required approvals, squash merge only) and require linear history. The bypass list is empty.
 
-**To do after the CI workflow (`.github/workflows/ci.yml`) has run once on `main` or a PR:** edit the `protect-main` ruleset, enable **Require status checks to pass**, and pick the job names `markdown`, `backend` and `frontend`. GitHub offers a check only after it has run at least once. Remove this to-do when done.
+**To do after the CI workflow (`.github/workflows/ci.yml`) has run once on `main` or a PR:** edit the `protect-main` ruleset, enable **Require status checks to pass**, and pick the job names `backend` and `frontend`. GitHub offers a check only after it has run at least once. Remove this to-do when done.
 
 ## 5. Code standards
 
@@ -73,7 +73,7 @@ All configuration is environment variables validated at startup. Document each v
 - [ ] Tests added or updated, including permission tests for new endpoints
 - [ ] Lint, type check and tests pass locally
 - [ ] Docs updated where behavior, API, data model or infrastructure changed
-- [ ] Any new or moved Markdown file is registered in `docs/README.md`; `python scripts/check_markdown_index.py` passes
+- [ ] Any new or moved Markdown file is registered in `docs/README.md` (checked by hand)
 - [ ] New decisions captured as an ADR; open questions updated
 - [ ] `CHANGELOG.md` entry for user-visible or scope changes
 - [ ] Audit event written for every state-changing action

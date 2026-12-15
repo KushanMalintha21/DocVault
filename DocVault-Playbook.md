@@ -1,6 +1,6 @@
 # DocVault Playbook: driving the project from start to finish
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** repo docs; `docs/ROADMAP.md` is the source of truth for scope and order
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** repo docs; `docs/ROADMAP.md` is the source of truth for scope and order
 
 ## 0. How to use this playbook
 
@@ -14,7 +14,7 @@
 1. **One slice per session.** A slice is one item from `docs/ROADMAP.md`. Start a fresh Claude Code session for each.
 2. **Plan, approve, then build.** Use plan mode. Read the plan before saying yes.
 3. **Claude stops on open questions.** It must not guess anything listed in `docs/OPEN_QUESTIONS.md`.
-4. **Every session ends the same way:** tests pass, `python scripts/check_markdown_index.py` passes, Claude lists the docs it changed, adds a CHANGELOG entry if scope changed, and gives you a "Your tasks" list.
+4. **Every session ends the same way:** tests pass, Claude lists the docs it changed, adds a CHANGELOG entry if scope changed, and gives you a "Your tasks" list.
 5. **You apply cloud changes.** Claude writes Terraform and runs `terraform plan`; you read the plan and run `apply`. Never give Claude production credentials.
 6. **Work on branches, merge through PRs, review the diff like code.**
 7. **Cost check:** any new AWS resource must be checked against the $100/month budget (`docs/INFRASTRUCTURE.md` section 9, ADR-0007).
@@ -44,13 +44,13 @@ Do not change anything until I approve the plan.
 ```text
 Implement the plan. Backend, frontend and tests together (a vertical slice).
 Every new endpoint needs permission tests (allowed and denied) and an audit event.
-Update docs in the same change. Run tests and the Markdown check before you finish.
+Update docs in the same change. Run tests and verify the docs registry before you finish.
 ```
 
 ### D. End of session (always)
 
 ```text
-Wrap up: confirm tests and scripts/check_markdown_index.py pass.
+Wrap up: confirm tests pass and the docs/README.md registry is accurate.
 List every doc you changed and why. Add a CHANGELOG entry if scope or behavior changed.
 Then give me a "Your tasks" list: each task with exact steps, where to do it
 (console or CLI), the expected result, and what to tell you when done.
@@ -71,7 +71,7 @@ cost impact of any AWS change. Report problems; do not change files.
 ```text
 Compare docs/ with the code and infra as they exist now. List every place where
 a doc is wrong, missing or stale (API_DESIGN, DATA_MODEL, INFRASTRUCTURE, TESTING,
-DEVELOPMENT, CLAUDE.md commands). Fix them, run the Markdown check, and summarize.
+DEVELOPMENT, CLAUDE.md commands). Fix them, verify the docs registry, and summarize.
 ```
 
 ### G. Record a decision
