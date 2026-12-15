@@ -1,6 +1,6 @@
 # CLAUDE.md: Project Guide for Claude Code
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [docs/README.md](docs/README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [docs/README.md](docs/README.md)
 
 This file is read at the start of every Claude Code session. Keep it short and accurate. Detail lives in `docs/`.
 
@@ -33,7 +33,7 @@ These rules exist so that no Markdown file is ever orphaned, stale or ambiguous.
    (`CHANGELOG.md` is exempt.)
 4. **The status in the file header and in the registry must match.**
 5. **Update `Last updated`** whenever the content of a file changes.
-6. **Run `python scripts/check_markdown_index.py` before finishing any task that touches a `.md` file.** It must exit 0.
+6. **No automated registry check.** Keep the registry accurate by hand: re-read `docs/README.md` before finishing any task that touches a `.md` file.
 7. **No scratch Markdown.** Do not create ad-hoc notes, summaries or "plan" files. If a note is worth keeping, give it a home under `docs/` and register it. Otherwise keep it out of the repo.
 8. **Decisions go into ADRs.** Add `docs/adr/NNNN-title.md` (next number), register it, and add it to the table in `docs/adr/README.md`. Never rewrite an Accepted ADR's decision; supersede it with a new ADR and mark the old one Superseded.
 9. **Requirement changes** update `docs/REQUIREMENTS.md` (IDs are stable and never reused) and add a `CHANGELOG.md` entry.
@@ -57,7 +57,6 @@ The backend and frontend skeletons exist. Commands marked "Written, not yet veri
 
 | Purpose | Command | State |
 | --- | --- | --- |
-| Check Markdown registry | `python scripts/check_markdown_index.py` | Available |
 | Start local stack (copy `.env.example` to `.env` first) | `docker compose up --build` | Written, not yet verified |
 | Run backend tests | `docker compose run --rm backend pytest` (or `pytest` in `backend/`) | Available outside Docker; in Docker not yet verified |
 | Run frontend tests | `npm --prefix frontend test` | Available |
@@ -67,4 +66,4 @@ The backend and frontend skeletons exist. Commands marked "Written, not yet veri
 
 - Start of session: read section 2 and check `docs/OPEN_QUESTIONS.md` for anything blocking the task.
 - During: keep docs in step with code (rule 11).
-- End of session: run the Markdown check, add a `CHANGELOG.md` entry if behavior or scope changed, and state in your final message which docs you changed.
+- End of session: verify the docs registry by hand, add a `CHANGELOG.md` entry if behavior or scope changed, and state in your final message which docs you changed.

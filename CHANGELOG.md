@@ -14,7 +14,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Removed
 
-- 2026-12-15: Dropped the Markdown registry check from the GitHub Actions workflow (project lead decision). `scripts/check_markdown_index.py` stays and is run locally per CLAUDE.md rule 6.
+- 2026-12-15: Dropped the Markdown registry check from the GitHub Actions workflow and deleted `scripts/check_markdown_index.py` (project lead decision). The registry in `docs/README.md` remains but is no longer machine-checked; CLAUDE.md rule 6 was removed.
 
 ### Added
 

@@ -7,7 +7,7 @@ The backend and frontend skeletons, Compose stack and CI workflow exist. Section
 ## 1. Prerequisites
 
 - Docker and Docker Compose
-- Python 3.12 (only for tooling outside containers, such as `scripts/check_markdown_index.py`)
+- Python 3.12 (only for tooling outside containers)
 - Node.js LTS (for frontend tooling outside containers)
 - Git and a GitHub account; GitHub Actions is the CI
 - AWS CLI with an SSO profile for the single AWS account (region `ap-south-1`)
@@ -73,7 +73,7 @@ All configuration is environment variables validated at startup. Document each v
 - [ ] Tests added or updated, including permission tests for new endpoints
 - [ ] Lint, type check and tests pass locally
 - [ ] Docs updated where behavior, API, data model or infrastructure changed
-- [ ] Any new or moved Markdown file is registered in `docs/README.md`; `python scripts/check_markdown_index.py` passes
+- [ ] Any new or moved Markdown file is registered in `docs/README.md` (checked by hand)
 - [ ] New decisions captured as an ADR; open questions updated
 - [ ] `CHANGELOG.md` entry for user-visible or scope changes
 - [ ] Audit event written for every state-changing action

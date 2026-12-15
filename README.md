@@ -1,6 +1,6 @@
 # DocVault
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [docs/README.md](docs/README.md), [CLAUDE.md](CLAUDE.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [docs/README.md](docs/README.md), [CLAUDE.md](CLAUDE.md)
 
 DocVault is an internal document management system for a single organization: upload, version, organize, secure and search documents, with approval workflows, audit trail and retention rules arriving in later phases.
 
@@ -45,7 +45,6 @@ Phase 0 in progress: requirements and decisions are settled (see [docs/OPEN_QUES
 ├── backend/                  # FastAPI app, worker, Alembic migrations, tests
 ├── frontend/                 # React app
 ├── infra/                    # Infrastructure as code
-├── scripts/                  # Repo tooling (Markdown registry check, etc.)
 ├── docker-compose.yml        # Local development stack
 ├── .env.example              # Template for local .env (never commit .env)
 └── .github/workflows/        # CI/CD
