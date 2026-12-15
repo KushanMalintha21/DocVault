@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)
 
 There is no fixed deadline and the team is one developer working with Claude Code (R-024), so no dates are set. Phases are ordered by dependency; each has exit criteria that must be met before the next begins. Keep each task small enough to finish and document in one session.
 
@@ -10,7 +10,7 @@ There is no fixed deadline and the team is one developer working with Claude Cod
 
 - Repository scaffold: `backend/`, `frontend/`, `infra/`, `docker-compose.yml`
 - Dockerfiles; local stack with PostgreSQL, LocalStack (S3, SQS), backend, worker, frontend
-- CI: lint, type check, tests, image scan, Markdown registry check
+- CI: lint, type check, tests, image scan
 - **Verification spike (do first, record results in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)):** V-001 Textract in `ap-south-1`, V-002 GuardDuty Malware Protection for S3 (region and scan-result event format), V-003 SES production access request (start early), V-004 presigned POST versus PUT, V-005 monthly cost estimate against the $100 budget. Confirm OQ-019. Promote ADR-0005 and ADR-0007 to Accepted or supersede them based on results.
 - Infrastructure as code per [ADR-0007](adr/0007-cost-constrained-deployment-profile.md): dev Cognito pool first (for local development), then production network, RDS, S3, ECS, ALB, CloudFront and the production Cognito pool; staging is created on demand, not permanent. Budget alerts configured.
 - Cognito sign-in end to end; `GET /me`; admin-invited user provisioning

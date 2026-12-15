@@ -1,6 +1,6 @@
 # Development Guide
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
 
 The backend and frontend skeletons, Compose stack and CI workflow exist. Sections marked *planned* describe the intended workflow; update them as things become real. The Compose stack has been written but not yet run end to end.
 
@@ -43,7 +43,7 @@ See the layout in [../README.md](../README.md). Backend and frontend internal st
 
 The repository is public. A ruleset named `protect-main` (GitHub: Settings → Rules → Rulesets) is active on the default branch with these rules: restrict deletions, block force pushes, require a pull request (0 required approvals, squash merge only) and require linear history. The bypass list is empty.
 
-**To do after the CI workflow (`.github/workflows/ci.yml`) has run once on `main` or a PR:** edit the `protect-main` ruleset, enable **Require status checks to pass**, and pick the job names `markdown`, `backend` and `frontend`. GitHub offers a check only after it has run at least once. Remove this to-do when done.
+**To do after the CI workflow (`.github/workflows/ci.yml`) has run once on `main` or a PR:** edit the `protect-main` ruleset, enable **Require status checks to pass**, and pick the job names `backend` and `frontend`. GitHub offers a check only after it has run at least once. Remove this to-do when done.
 
 ## 5. Code standards
 

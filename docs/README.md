@@ -1,8 +1,8 @@
 # Documentation Index and Markdown Registry
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-14 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
 
-This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below; `scripts/check_markdown_index.py` verifies this and runs in CI.
+This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below; `scripts/check_markdown_index.py` verifies this. Run it locally; it is not part of CI.
 
 ## How to maintain this registry
 
