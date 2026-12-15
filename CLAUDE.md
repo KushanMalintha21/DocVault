@@ -53,14 +53,14 @@ These rules exist so that no Markdown file is ever orphaned, stale or ambiguous.
 
 ## 5. Commands
 
-The backend and frontend skeletons exist. Commands marked "Written, not yet verified" exist in the repo but have not been run end to end yet; update this section as each is verified (and mark it in the same change).
+The backend and frontend skeletons exist. Update this section as commands change (and mark it in the same change).
 
 | Purpose | Command | State |
 | --- | --- | --- |
-| Start local stack (copy `.env.example` to `.env` first) | `docker compose up --build` | Written, not yet verified |
-| Run backend tests | `docker compose run --rm backend pytest` (or `pytest` in `backend/`) | Available outside Docker; in Docker not yet verified |
+| Start local stack (copy `.env.example` to `.env` first) | `docker compose up --build` | Available |
+| Run backend tests | `docker compose run --rm backend pytest` (or `pytest` in `backend/`) | Available |
 | Run frontend tests | `npm --prefix frontend test` | Available |
-| Apply migrations | `docker compose run --rm backend alembic upgrade head` | Written, not yet verified (no migrations exist yet) |
+| Apply migrations | `docker compose run --rm backend alembic upgrade head` | Available (no migrations exist yet) |
 
 ## 6. Session discipline
 

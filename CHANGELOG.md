@@ -12,6 +12,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 - 2026-12-10: INFRASTRUCTURE rewritten for the budget (no NAT, no WAF, single-AZ RDS, ephemeral staging); SECURITY gained compensating controls; ARCHITECTURE upload flow now includes the malware scan; DATA_MODEL gained `quarantined` upload status.
 - 2026-12-10: Added Phase 0 verification tasks V-001 to V-005 to OPEN_QUESTIONS and ROADMAP.
 
+### Changed
+
+- 2026-12-15: Verified the local Docker Compose stack end to end (all five services start; health endpoints, backend tests and migrations work in containers). CLAUDE.md command states updated.
+
 ### Removed
 
 - 2026-12-15: Dropped the Markdown registry check from the GitHub Actions workflow and deleted `scripts/check_markdown_index.py` (project lead decision). The registry in `docs/README.md` remains but is no longer machine-checked; CLAUDE.md rule 6 was removed.
