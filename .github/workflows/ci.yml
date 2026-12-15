@@ -21,11 +21,12 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: backend/pyproject.toml
-      - run: pip install -e ".[dev]"
+      - run: python -m pip install --upgrade pip && pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
-      - run: pytest --cov=app --cov-report=term-missing
+      - run: pytest --cov=app --cov-report=term-missing  # fails below 80% (pyproject.toml)
+      - run: pip install pip-audit && pip-audit --skip-editable
 
   frontend:
     runs-on: ubuntu-latest
@@ -44,4 +45,20 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      - run: npm audit --audit-level=high
       - run: npm run build
+
+  image-scan:
+    # Only the backend image ships to AWS. The frontend image is a local dev server;
+    # production assets go to S3 + CloudFront, and frontend dependencies are covered by npm audit.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t docvault-backend:ci backend
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: docvault-backend:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: .trivyignore
