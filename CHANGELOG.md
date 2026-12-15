@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Changed
 
+- 2026-12-15: shadcn/ui initialised in `frontend/` (style `radix-nova`, Radix primitives as ADR-0009 states; first component: Button). Add components with `npx shadcn@latest add <name>`. The generator's default style uses Base UI instead of Radix, so always pass `--base radix` if re-initialising.
 - 2026-12-10: Resolved 17 of 18 open questions (R-010 to R-026): product name DocVault; region `ap-south-1`; Terraform; SPA PKCE with in-memory tokens; shared dev Cognito pool; 100 MB uploads; GuardDuty malware scanning; internal-only sharing; no locking; sequential workflows; in-app and email notifications; English only; Tailwind and shadcn/ui; GitHub Actions; no import; Cognito-only users; one developer, no deadline, $100/month budget. Only OQ-012 (retention rules) remains open, plus new OQ-019 (is the budget the total).
 - 2026-12-10: Added FR-DOC-010 (malware scan), FR-WF-006 (in-app notifications), NFR-COST-001. FR-WF-005 raised to Must. NFR-AVAIL-001 relaxed to best effort (single-AZ) because of the budget.
 - 2026-12-10: Added ADR-0007 (cost-constrained deployment profile, Proposed), ADR-0008 (authentication, Accepted), ADR-0009 (UI stack, Accepted). ADR-0006 promoted to Accepted. ADR-0005 updated for GuardDuty scanning.
