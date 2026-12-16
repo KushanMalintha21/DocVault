@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md), [../ARCHITECTURE.md](../ARCHITECTURE.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md), [../ARCHITECTURE.md](../ARCHITECTURE.md)
 
 An ADR captures one significant decision, its context and its consequences. ADRs are short and never silently rewritten.
 
@@ -20,7 +20,7 @@ An ADR captures one significant decision, its context and its consequences. ADRs
 | [0002](0002-ecs-fargate-s3-cloudfront.md) | Run on ECS Fargate; host frontend on S3 + CloudFront | Accepted |
 | [0003](0003-cognito-authentication.md) | Use Amazon Cognito for authentication | Accepted |
 | [0004](0004-postgres-fts-and-textract.md) | PostgreSQL full-text search with Textract OCR | Accepted |
-| [0005](0005-direct-s3-upload-and-sqs-worker.md) | Direct-to-S3 uploads, malware scan and an SQS-driven worker | Proposed |
+| [0005](0005-direct-s3-upload-and-sqs-worker.md) | Direct-to-S3 uploads, malware scan and an SQS-driven worker | Accepted |
 | [0006](0006-terraform-for-iac.md) | Terraform for infrastructure as code | Accepted |
 | [0007](0007-cost-constrained-deployment-profile.md) | Cost-constrained deployment profile | Proposed |
 | [0008](0008-browser-and-local-development-authentication.md) | Browser and local-development authentication | Accepted |

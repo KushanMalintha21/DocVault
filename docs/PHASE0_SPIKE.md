@@ -1,6 +1,6 @@
 # Phase 0 Verification Spike
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [ROADMAP.md](ROADMAP.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [ROADMAP.md](ROADMAP.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
 
 Step-by-step checklist for V-001 to V-005 in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md). These facts were assumed, not verified, and the region, the upload design and the budget depend on them. Do this before writing production Terraform. Nothing here needs code from the repo, and the whole spike should cost well under a dollar.
 
@@ -113,7 +113,7 @@ For each check, add a line below, then update the other documents.
 | V-001 Textract | 2026-12-17 | Pass | Async job on a 1-page PDF in `ap-south-1` succeeded with 99.7 to 100% confidence. Limits from the AWS docs: PDF and TIFF 500 MB and 3,000 pages (async); JPEG and PNG 10 MB; sync is 1 page and 10 MB. GIF is not supported. Price found: $1.50 per 1,000 pages for Detect Document Text (US West (Oregon); the Mumbai price was not shown on the pricing page, so confirm it in the Pricing Calculator); free tier for new accounts is 1,000 pages a month for 3 months |
 | V-002 GuardDuty Malware Protection | 2026-12-17 | Pass (limits still to confirm, see V-002b) | A plan on a test bucket in `ap-south-1` went ACTIVE. Clean file: `NO_THREATS_FOUND`; EICAR: `THREATS_FOUND` (engine BITDEFENDER). Both events arrived about 1 second after upload and the objects were tagged `GuardDutyMalwareScanStatus`. Price from the pricing page: US East (N. Virginia) $0.09 per GB scanned and about $0.215 per 1,000 objects; free tier 1,000 requests and 1 GB a month; the Mumbai price was not shown, so confirm it in the Pricing Calculator. Not tested: unsupported, failed or oversized objects |
 | V-003 SES production access | | | |
-| V-004 Presigned PUT versus POST | | | |
+| V-004 Presigned PUT versus POST | 2026-12-16 | Pass: use presigned PUT (R-030) | Both enforce size and type in `ap-south-1`. A PUT with signed `Content-Length` and `Content-Type` accepts only that exact size and type (anything else is `403 SignatureDoesNotMatch`); a POST with `content-length-range` and a `Content-Type` condition rejects empty, oversized and wrong-type uploads with readable errors. PUT chosen: exact size, no API contract change, plain `fetch`, and `If-None-Match: *` blocks overwrites through a replayed URL. Browser uploads need a bucket CORS rule either way. Details below |
 | V-005 Cost estimate | | | |
 | OQ-019 Budget is the total | 2026-12-17 | Yes | Whole account; no resources from the earlier project. Budget `docvault-monthly` created |
 
@@ -169,3 +169,53 @@ Terraform will need this. Trust: service principal `malware-protection-plan.guar
 - If the bucket uses SSE-KMS, the role also needs KMS decrypt on the key (not tested here).
 
 An EventBridge rule on the pattern above delivered the events to an SQS queue whose policy allowed `events.amazonaws.com` to send from that rule. The GuardDuty detector did not need to be enabled.
+
+### V-004 test details
+
+Run on 2026-12-16 with a local Python script (boto3 1.45.1, signature v4, virtual-hosted URLs on the regional endpoint `<bucket>.s3.ap-south-1.amazonaws.com`) against two throwaway buckets tagged `project=docvault`, `environment=spike`. Both were deleted and the account was checked afterwards (no buckets, tagged resources, GuardDuty plans, EventBridge rules, queues or roles left). Browser checks used headless Microsoft Edge (Chromium) on a page served from a local origin. Test sizes were tiny (1000 bytes); the 100 MB value is only a number in the policy.
+
+**Presigned PUT** (`put_object` with `ContentType=application/pdf`, `ContentLength=1000`). The URL signs the headers `content-length;content-type;host`; boto3 added no checksum parameters, with the default configuration or with `request_checksum_calculation=when_required`.
+
+| Case | Result |
+| --- | --- |
+| 1000 bytes, `application/pdf` | 200 |
+| 2000 bytes, 999 bytes, or 0 bytes against the signed 1000 | 403 `SignatureDoesNotMatch` |
+| `Content-Type: text/plain`, or no `Content-Type` | 403 `SignatureDoesNotMatch` |
+| Same URL used a second time within its expiry | 200 (the object is overwritten) |
+| Signed size 0 with an empty body | 200 (so the API must reject `size_bytes` below 1) |
+| Signed with `IfNoneMatch="*"`: first upload, then replay | 200, then 412 `PreconditionFailed` |
+
+**Presigned POST** (`content-length-range` 1 to 1000 and a `Content-Type` equality condition; the policy also pins `key` and `bucket`).
+
+| Case | Result |
+| --- | --- |
+| 500 bytes and exactly 1000 bytes, `application/pdf` | 204 |
+| 0 bytes | 400 `EntityTooSmall` |
+| 1001 bytes | 400 `EntityTooLarge` |
+| `Content-Type` field `text/plain`, or the field missing | 403 `AccessDenied` (policy condition failed) |
+| `key` changed | 403 `AccessDenied` (policy condition failed) |
+| Policy edited to raise the limit | 403 `SignatureDoesNotMatch` |
+| Same policy used a second time within its expiry | 204 (the object is overwritten) |
+
+**Browser (Edge, `fetch`).** The S3 bucket needs a CORS rule for the web origin in every case; without one the request fails in the browser.
+
+| Bucket CORS | PUT with `Content-Type` | POST with `FormData` |
+| --- | --- | --- |
+| None | Preflight fails, nothing stored | `Failed to fetch`, but the valid upload **is stored** (the browser cannot read the response) |
+| `PUT` allowed, `AllowedHeaders: content-type` | Valid: 200. Wrong size: 403 readable by the page | Same as no CORS |
+| `POST` allowed, no headers | Preflight fails, nothing stored | `fetch` with `FormData` works: valid 204; oversized 400 `EntityTooLarge` readable |
+
+A PUT that also sends `If-None-Match: *` needs `if-none-match` in `AllowedHeaders` as well: without it the preflight fails and nothing is stored; with it the first PUT returned 200 and the replay 412, both readable by the page. The upload does not need `ExposeHeaders` (the ETag is not used; finalization is driven by the scan event, ADR-0005).
+
+**Not tested:** a real 100 MB object, Firefox and Safari, `If-None-Match` on a POST, `If-None-Match` on a versioned bucket, and whether LocalStack enforces signed size and type (it may not, so the worker's re-check matters locally).
+
+### V-004 decision
+
+Use a **presigned PUT** that signs `Content-Length`, `Content-Type` and `If-None-Match: *` (recorded as R-030).
+
+- The API already knows the size and type before signing, so exact enforcement is stricter than a range: S3 stores only an object of exactly the declared size and type.
+- No contract change: the browser sends one `fetch` PUT with the headers the API returns. POST would add a `fields` object, `FormData` with the file part last, and range-only enforcement.
+- A presigned URL can be replayed until it expires and overwrites the object. `If-None-Match: *` makes the replay fail with 412 (tested for PUT; not for POST). Keep the expiry short.
+- Cost of this choice: a PUT rejection is a generic `SignatureDoesNotMatch` instead of POST's readable errors, and the browser sends a CORS preflight. The API validates size and type before signing, so S3 only rejects tampering or client bugs, and the preflight is cached by `MaxAgeSeconds`.
+- The API must reject `size_bytes` below 1 and above 104857600, and types outside the allow-list, before signing. S3 enforces only the declared `Content-Type` header, not the bytes, so the worker still sniffs the content and re-checks size and SHA-256.
+- The documents bucket (and the local development origin) needs a CORS rule allowing `PUT` with headers `content-type` and `if-none-match`.

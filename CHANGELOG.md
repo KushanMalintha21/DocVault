@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Changed
 
+- 2026-12-16: V-004 verified (R-030): uploads use a presigned PUT that signs `Content-Length`, `Content-Type` and `If-None-Match: *`; presigned POST also works but was not chosen. Test results, browser CORS findings and the decision are in PHASE0_SPIKE. API_DESIGN section 3 now states the PUT contract (the example response gains an `If-None-Match` header; the API validates size and type before signing), SECURITY, ARCHITECTURE and INFRASTRUCTURE note the consequences (documents bucket CORS rule). ADR-0005 promoted to Accepted (V-002 and V-004 passed; V-002b still open). V-003 and V-005 still open.
 - 2026-12-17: V-002 verified (R-029): GuardDuty Malware Protection for S3 works in `ap-south-1`; event format, tagging behaviour and the IAM role that worked are recorded in PHASE0_SPIKE, and ARCHITECTURE 3.1 now states the real event format. New open item V-002b for the size and archive limits. ADR-0005 stays Proposed until V-004.
 - 2026-12-17: Phase 0 spike progress: V-001 verified (Textract works in `ap-south-1`, async limits recorded as R-027) and OQ-019 resolved (R-028, $100 is the account total; `docvault-monthly` AWS budget created). ARCHITECTURE 3.2 now states the OCR limits. V-002 to V-005 still open.
 - 2026-12-17: Added `docs/PHASE0_SPIKE.md`, the step-by-step checklist for the Phase 0 verification tasks V-001 to V-005 (and OQ-019), with a results table. No decisions changed.
