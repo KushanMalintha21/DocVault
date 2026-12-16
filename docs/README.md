@@ -1,6 +1,6 @@
 # Documentation Index and Markdown Registry
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
 
 This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below. There is no automated check, so keep it accurate by hand.
 
@@ -28,6 +28,7 @@ This is the single source of truth for which Markdown files exist in the reposit
 | `docs/README.md` | This index and Markdown registry | Everyone | Active |
 | `docs/REQUIREMENTS.md` | Functional and non-functional requirements with stable IDs | Everyone | Draft |
 | `docs/ROADMAP.md` | Phases, scope per phase, exit criteria | Project lead, developers | Draft |
+| `docs/PHASE0_SPIKE.md` | Step-by-step checklist for the Phase 0 verification tasks V-001 to V-005 and where to record results | Project lead | Draft |
 | `docs/GLOSSARY.md` | Shared vocabulary | Everyone | Draft |
 | `docs/OPEN_QUESTIONS.md` | Unresolved questions and the resolved-decisions log | Project lead, developers | Active |
 | `docs/ARCHITECTURE.md` | System design, components, key flows | Developers | Draft |
