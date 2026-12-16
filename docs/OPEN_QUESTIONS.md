@@ -11,7 +11,6 @@ Rule: do not guess an open item in code or docs. Work around it, or ask. When re
 | ID | Question | Current default | Blocks |
 | --- | --- | --- | --- |
 | OQ-012 | Actual retention rules and legal drivers; who is the Records Manager. Answered "not known yet" on 2026-12-10 | Retention design stays fully configurable; gather rules from the business before Phase 3 | P3 |
-| OQ-019 | Is the $100/month AWS budget the total across all environments (production plus any staging and dev)? Assumed yes | Assume total; staging is ephemeral, see [ADR-0007](adr/0007-cost-constrained-deployment-profile.md) | P0 |
 
 ## Phase 0 verification tasks (not questions, but must be confirmed before they are relied on)
 
@@ -19,7 +18,6 @@ These facts were assumed from general knowledge and must be checked against curr
 
 | ID | Verify | If it fails |
 | --- | --- | --- |
-| V-001 | Textract is available in `ap-south-1`; check supported file types, page and size limits for the async API | Choose Singapore (`ap-southeast-1`) or use a cross-region Textract call; supersede the region decision |
 | V-002 | GuardDuty Malware Protection for S3 is available in `ap-south-1`; check its scan-result event format and size limits | Fall back to ClamAV in the worker (supersede ADR-0005 parts) |
 | V-003 | SES in `ap-south-1`: production access request (leaving sandbox) is approved | Start the request early in Phase 0; use in-app notifications only until approved |
 | V-004 | Presigned POST versus PUT: which enforces the 100 MB limit and content type | Choose POST with conditions; update API_DESIGN |
@@ -55,3 +53,5 @@ These facts were assumed from general knowledge and must be checked against curr
 | R-024 (OQ-016) | Team: one developer (with Claude Code). No fixed deadline. AWS budget: $100/month (total assumed, see OQ-019) | 2026-12-10 | ROADMAP, ADR-0007 |
 | R-025 (OQ-017) | No documents to import at launch; start empty | 2026-12-10 | REQUIREMENTS §5 |
 | R-026 (OQ-018) | No external identity provider; Cognito users only, admin-invited | 2026-12-10 | ADR-0003 |
+| R-027 (V-001) | Textract works in `ap-south-1` (verified 2026-12-17 with a real async job on a PDF). Async limits: PDF and TIFF up to 500 MB and 3,000 pages; JPEG and PNG up to 10 MB; GIF and legacy Office files are not supported, so the worker skips OCR for them (unsupported or oversized files are marked with a reason, not retried). Sync API is 1 page and 10 MB, so it is not used | 2026-12-17 | ARCHITECTURE 3.2, PHASE0_SPIKE |
+| R-028 (OQ-019) | The $100/month budget is the total for the whole AWS account. The earlier project left no resources behind. A `docvault-monthly` budget with alerts at 80% and 100% (actual) and 100% (forecast) exists | 2026-12-17 | ADR-0007, PHASE0_SPIKE |
