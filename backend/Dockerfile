@@ -8,7 +8,7 @@ RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 # Install dependencies first for layer caching.
 COPY pyproject.toml ./
 RUN mkdir app && touch app/__init__.py \
-    && pip install --upgrade pip && pip install ".[dev]" \
+    && pip install --upgrade pip setuptools && pip install ".[dev]" \
     && pip uninstall -y docvault-backend && rm -rf app build *.egg-info
 
 COPY . .
