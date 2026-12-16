@@ -1,6 +1,6 @@
 # Open Questions and Decisions Log
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [adr/README.md](adr/README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [adr/README.md](adr/README.md)
 
 Rule: do not guess an open item in code or docs. Work around it, or ask. When resolved, move the row to the Resolved table and link the ADR if one exists.
 
@@ -15,7 +15,7 @@ Rule: do not guess an open item in code or docs. Work around it, or ask. When re
 
 ## Phase 0 verification tasks (not questions, but must be confirmed before they are relied on)
 
-These facts were assumed from general knowledge and must be checked against current AWS documentation for `ap-south-1` before infrastructure is built. Record the outcome here and in the relevant doc.
+These facts were assumed from general knowledge and must be checked against current AWS documentation for `ap-south-1` before infrastructure is built. The steps are in [PHASE0_SPIKE.md](PHASE0_SPIKE.md). Record the outcome here and in the relevant doc.
 
 | ID | Verify | If it fails |
 | --- | --- | --- |
