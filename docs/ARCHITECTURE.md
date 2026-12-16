@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [DATA_MODEL.md](DATA_MODEL.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/README.md](adr/README.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [DATA_MODEL.md](DATA_MODEL.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/README.md](adr/README.md)
 
 ## 1. Overview
 
@@ -77,7 +77,7 @@ Why the scan-result event and not a client "complete" call: the client cannot sk
 3. **OCR when needed:** images, and PDFs whose native text is empty or very sparse, go to Textract (asynchronous API on the S3 object). The worker polls for completion with backoff.
 4. Text is stored in `document_content` with a `tsvector`; processing status becomes Indexed. Errors retry, then go to the DLQ and the status becomes Failed (FR-SRCH-005).
 
-Extraction is behind an `OcrProvider` interface so local development and tests use a fake provider (NFR-PORT-001). Verify current Textract file-type and size limits for the chosen region before relying on the 100 MB limit (R-015) (see ADR-0004).
+Extraction is behind an `OcrProvider` interface so local development and tests use a fake provider (NFR-PORT-001). Verified on 2026-12-17 (R-027): Textract works in `ap-south-1`; the async API takes PDF and TIFF up to 500 MB and 3,000 pages, and JPEG and PNG up to 10 MB, but not GIF. The worker therefore sends only supported files within those limits to Textract; anything else is indexed from native text if possible and otherwise marked as not searchable with a reason, never retried (see ADR-0004).
 
 ### 3.3 Download
 

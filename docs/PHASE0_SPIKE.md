@@ -110,9 +110,9 @@ For each check, add a line below, then update the other documents.
 
 | Check | Date | Outcome | Notes |
 | --- | --- | --- | --- |
-| V-001 Textract | | | |
+| V-001 Textract | 2026-12-17 | Pass | Async job on a 1-page PDF in `ap-south-1` succeeded with 99.7 to 100% confidence. Limits from the AWS docs: PDF and TIFF 500 MB and 3,000 pages (async); JPEG and PNG 10 MB; sync is 1 page and 10 MB. GIF is not supported. Price found: $1.50 per 1,000 pages for Detect Document Text (US West (Oregon); the Mumbai price was not shown on the pricing page, so confirm it in the Pricing Calculator); free tier for new accounts is 1,000 pages a month for 3 months |
 | V-002 GuardDuty Malware Protection | | | |
 | V-003 SES production access | | | |
 | V-004 Presigned PUT versus POST | | | |
 | V-005 Cost estimate | | | |
-| OQ-019 Budget is the total | | | |
+| OQ-019 Budget is the total | 2026-12-17 | Yes | Whole account; no resources from the earlier project. Budget `docvault-monthly` created |
