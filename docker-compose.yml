@@ -3,7 +3,10 @@ name: docvault
 
 x-backend-env: &backend-env
   ENVIRONMENT: local
-  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  # The app connects as a restricted role; migrations run as the owner (see backend README).
+  DATABASE_URL: postgresql+asyncpg://docvault_app:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB}
+  MIGRATION_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD}
   COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
   COGNITO_APP_CLIENT_ID: ${COGNITO_APP_CLIENT_ID:-}
   AWS_REGION: ap-south-1
@@ -43,6 +46,16 @@ services:
       timeout: 3s
       retries: 20
 
+  # One-off: creates the restricted application role. Safe to run repeatedly.
+  db-bootstrap:
+    build: ./backend
+    environment: *backend-env
+    command: python -m app.db.bootstrap
+    restart: 'no'
+    depends_on:
+      db:
+        condition: service_healthy
+
   backend:
     build: ./backend
     environment: *backend-env
@@ -54,6 +67,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-bootstrap:
+        condition: service_completed_successfully
       localstack:
         condition: service_healthy
 
@@ -66,6 +81,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-bootstrap:
+        condition: service_completed_successfully
       localstack:
         condition: service_healthy
 

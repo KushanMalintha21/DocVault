@@ -14,7 +14,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
 # Tests always run against their own database, never the development one. This must be set
@@ -24,12 +24,18 @@ TEST_DATABASE_URL = os.environ.get(
     "postgresql+asyncpg://docvault:docvault_local_only@localhost:5432/docvault_test",
 )
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+# Migrations run as the owner role, like in production, against the test database.
+os.environ["MIGRATION_DATABASE_URL"] = TEST_DATABASE_URL
+# A blank value (unset in Compose) falls back to the local default.
+APP_DB_PASSWORD = os.environ.get("APP_DB_PASSWORD") or "docvault_app_local_only"
+os.environ["APP_DB_PASSWORD"] = APP_DB_PASSWORD
 os.environ["ENVIRONMENT"] = "test"
 os.environ["COGNITO_USER_POOL_ID"] = "ap-south-1_TESTPOOL"
 os.environ["COGNITO_APP_CLIENT_ID"] = "test-client-id"
 
 from app.api.deps import get_token_verifier  # noqa: E402
 from app.core.security import TokenVerifier  # noqa: E402
+from app.db.bootstrap import app_role_name, bootstrap  # noqa: E402
 from app.db.session import get_session  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
@@ -70,11 +76,22 @@ async def _create_database_and_reset_schema() -> None:
 def _migrated_database() -> None:
     """Fresh schema built by the real migrations, so tests also prove the migrations work."""
     asyncio.run(_create_database_and_reset_schema())
+    # The restricted application role exists before the migrations run, as in Compose.
+    asyncio.run(bootstrap(TEST_DATABASE_URL, APP_DB_PASSWORD))
     subprocess.run(  # noqa: S603
         [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=BACKEND_DIR,
         check=True,
     )
+
+
+@pytest.fixture
+async def app_role_engine() -> AsyncIterator[AsyncEngine]:
+    """An engine connected as the restricted application role (the one the API uses)."""
+    url = make_url(TEST_DATABASE_URL).set(username=app_role_name(), password=APP_DB_PASSWORD)
+    engine = create_async_engine(url, poolclass=NullPool)
+    yield engine
+    await engine.dispose()
 
 
 @pytest.fixture

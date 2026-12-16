@@ -1,6 +1,7 @@
 """Alembic environment (async engine)."""
 
 import asyncio
+import os
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -17,7 +18,9 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
-database_url = get_settings().database_url
+# Migrations run as the owner role (MIGRATION_DATABASE_URL); the application itself uses a
+# restricted role (DATABASE_URL). They are the same when no separate role is configured.
+database_url = os.environ.get("MIGRATION_DATABASE_URL") or get_settings().database_url
 
 
 def run_migrations_offline() -> None:
