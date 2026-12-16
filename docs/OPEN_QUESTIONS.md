@@ -18,7 +18,7 @@ These facts were assumed from general knowledge and must be checked against curr
 
 | ID | Verify | If it fails |
 | --- | --- | --- |
-| V-002 | GuardDuty Malware Protection for S3 is available in `ap-south-1`; check its scan-result event format and size limits | Fall back to ClamAV in the worker (supersede ADR-0005 parts) |
+| V-002b | Size and archive limits of GuardDuty Malware Protection for S3 (maximum object size, behavior above it, encrypted or nested archives, the non-clean scan statuses). The AWS docs pages could not be read automatically; read the quotas page in the console or docs | Cap uploads below the limit, or mark such files `rejected` (already the design for non-clean results) |
 | V-003 | SES in `ap-south-1`: production access request (leaving sandbox) is approved | Start the request early in Phase 0; use in-app notifications only until approved |
 | V-004 | Presigned POST versus PUT: which enforces the 100 MB limit and content type | Choose POST with conditions; update API_DESIGN |
 | V-005 | Monthly cost estimate for the minimal production footprint using the AWS Pricing Calculator | Reduce footprint or raise OQ-019 with the numbers |
@@ -54,4 +54,5 @@ These facts were assumed from general knowledge and must be checked against curr
 | R-025 (OQ-017) | No documents to import at launch; start empty | 2026-12-10 | REQUIREMENTS §5 |
 | R-026 (OQ-018) | No external identity provider; Cognito users only, admin-invited | 2026-12-10 | ADR-0003 |
 | R-027 (V-001) | Textract works in `ap-south-1` (verified 2026-12-17 with a real async job on a PDF). Async limits: PDF and TIFF up to 500 MB and 3,000 pages; JPEG and PNG up to 10 MB; GIF and legacy Office files are not supported, so the worker skips OCR for them (unsupported or oversized files are marked with a reason, not retried). Sync API is 1 page and 10 MB, so it is not used | 2026-12-17 | ARCHITECTURE 3.2, PHASE0_SPIKE |
+| R-029 (V-002) | GuardDuty Malware Protection for S3 works in `ap-south-1` (verified 2026-12-17: a protection plan went ACTIVE; a clean file returned `NO_THREATS_FOUND` and the EICAR test file `THREATS_FOUND` within about one second, as EventBridge events and as the object tag `GuardDutyMalwareScanStatus`). Event format recorded in PHASE0_SPIKE; the plan also scans and reports a `malware-protection-resource-validation-object` it creates, which the worker must ignore | 2026-12-17 | ARCHITECTURE 3.1, ADR-0005, PHASE0_SPIKE |
 | R-028 (OQ-019) | The $100/month budget is the total for the whole AWS account. The earlier project left no resources behind. A `docvault-monthly` budget with alerts at 80% and 100% (actual) and 100% (forecast) exists | 2026-12-17 | ADR-0007, PHASE0_SPIKE |
