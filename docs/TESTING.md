@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [DEVELOPMENT.md](DEVELOPMENT.md), [SECURITY.md](SECURITY.md), [REQUIREMENTS.md](REQUIREMENTS.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [DEVELOPMENT.md](DEVELOPMENT.md), [SECURITY.md](SECURITY.md), [REQUIREMENTS.md](REQUIREMENTS.md)
 
 ## 1. Principles
 
@@ -54,7 +54,7 @@ Search tests additionally verify that unauthorized documents, counts and snippet
 
 ## 6. CI gates
 
-A pull request cannot merge unless: lint and type checks pass, all unit and integration tests pass, backend business-logic coverage is at least 80% (NFR-MNT-001), frontend tests pass, and the dependency and image scans report no high or critical findings without a recorded exception.
+A pull request cannot merge unless: lint and type checks pass, all unit and integration tests pass, backend business-logic coverage is at least 80% (NFR-MNT-001), frontend tests pass, and the dependency and image scans report no high or critical findings without a recorded exception. In CI this is `pytest --cov` (fails under 80%, configured in `backend/pyproject.toml`), `pip-audit`, `npm audit --audit-level=high` and a Trivy scan of the backend image (high and critical, unfixed ignored). The frontend image is a local dev server and is not scanned. Exceptions go in `.trivyignore` with a reason.
 
 ## 7. Release checks
 

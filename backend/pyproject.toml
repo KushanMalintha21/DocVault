@@ -52,3 +52,12 @@ plugins = ["pydantic.mypy"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["app"]
+# Placeholder entrypoint with no logic yet; remove this line when the SQS handlers land.
+omit = ["app/worker/__main__.py"]
+
+[tool.coverage.report]
+# NFR-MNT-001: at least 80% backend coverage; the gate fails the run below it.
+fail_under = 80

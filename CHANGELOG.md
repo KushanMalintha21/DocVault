@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Changed
 
+- 2026-12-16: CI gains a backend coverage gate (80%, NFR-MNT-001), `pip-audit`, `npm audit --audit-level=high` and a Trivy scan of the backend image (job `image-scan`). The backend Dockerfile now upgrades OS packages and pip so the scan is clean. The placeholder worker entrypoint is excluded from coverage until it has real handlers. The frontend image is not scanned (dev server only).
 - 2026-12-15: shadcn/ui initialised in `frontend/` (style `radix-nova`, Radix primitives as ADR-0009 states; first component: Button). Add components with `npx shadcn@latest add <name>`. The generator's default style uses Base UI instead of Radix, so always pass `--base radix` if re-initialising.
 - 2026-12-10: Resolved 17 of 18 open questions (R-010 to R-026): product name DocVault; region `ap-south-1`; Terraform; SPA PKCE with in-memory tokens; shared dev Cognito pool; 100 MB uploads; GuardDuty malware scanning; internal-only sharing; no locking; sequential workflows; in-app and email notifications; English only; Tailwind and shadcn/ui; GitHub Actions; no import; Cognito-only users; one developer, no deadline, $100/month budget. Only OQ-012 (retention rules) remains open, plus new OQ-019 (is the budget the total).
 - 2026-12-10: Added FR-DOC-010 (malware scan), FR-WF-006 (in-app notifications), NFR-COST-001. FR-WF-005 raised to Must. NFR-AVAIL-001 relaxed to best effort (single-AZ) because of the budget.

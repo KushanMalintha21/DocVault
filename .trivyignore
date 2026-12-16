@@ -1,0 +1,7 @@
+# Recorded exceptions for the image scan (docs/TESTING.md section 6).
+# One CVE ID per line, each with a comment: why it is accepted and when to revisit.
+
+# False positive: pip >= 26 ships an SBOM (pip/_vendor/bom.cdx.json) that lists setuptools 70.3.0
+# as a vendoring requirement. pip does not bundle setuptools code, and the installed setuptools
+# is 84.2.1 (fixed in 78.1.1). Revisit when pip stops listing it.
+CVE-2025-47273

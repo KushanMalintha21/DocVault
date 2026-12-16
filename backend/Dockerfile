@@ -2,10 +2,13 @@ FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /srv
 
+# Pick up security fixes released after the base image was built.
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies first for layer caching.
 COPY pyproject.toml ./
 RUN mkdir app && touch app/__init__.py \
-    && pip install ".[dev]" \
+    && pip install --upgrade pip setuptools && pip install ".[dev]" \
     && pip uninstall -y docvault-backend && rm -rf app build *.egg-info
 
 COPY . .
