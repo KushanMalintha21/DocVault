@@ -12,6 +12,7 @@ dependencies = [
     "asyncpg>=0.30",
     "alembic>=1.14",
     "boto3>=1.35",
+    "pyjwt[crypto]>=2.9",
 ]
 
 [project.optional-dependencies]
@@ -55,6 +56,7 @@ testpaths = ["tests"]
 
 [tool.coverage.run]
 source = ["app"]
+concurrency = ["greenlet", "thread"]
 # Placeholder entrypoint with no logic yet; remove this line when the SQS handlers land.
 omit = ["app/worker/__main__.py"]
 
