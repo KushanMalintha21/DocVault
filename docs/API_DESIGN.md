@@ -1,6 +1,6 @@
 # API Design
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [SECURITY.md](SECURITY.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [SECURITY.md](SECURITY.md)
 
 The generated OpenAPI schema is the contract once the backend exists; this file records conventions and the planned endpoint surface.
 
@@ -77,11 +77,13 @@ Response `201`:
 {
   "document": { "id": "uuid", "name": "Contract.pdf", "folder_id": "uuid" },
   "version": { "id": "uuid", "version_number": 1, "upload_status": "pending" },
-  "upload": { "method": "PUT", "url": "https://...", "headers": { "Content-Type": "application/pdf" }, "expires_in": 900 }
+  "upload": { "method": "PUT", "url": "https://...", "headers": { "Content-Type": "application/pdf", "If-None-Match": "*" }, "expires_in": 900 }
 }
 ```
 
-The client PUTs the bytes to `upload.url`, then polls `GET /documents/{id}/versions` until `upload_status` leaves `pending`: `available`, `rejected` or `quarantined` (after the malware scan). Declared size and type are enforced by the presigned request and re-verified by the worker. Whether the presigned request is a PUT or a POST with conditions is confirmed in the Phase 0 spike (V-004); the response shape may gain a `fields` object for POST.
+The client PUTs the bytes to `upload.url`, then polls `GET /documents/{id}/versions` until `upload_status` leaves `pending`: `available`, `rejected` or `quarantined` (after the malware scan). Declared size and type are enforced by the presigned request and re-verified by the worker.
+
+The presigned PUT signs `Content-Length` (the declared `size_bytes`), `Content-Type` and `If-None-Match: *` (R-030, verified in the Phase 0 spike V-004). The client must send exactly the returned `headers`; the browser sets `Content-Length` itself. S3 rejects any other size or type with `403`, and a second use of the same URL with `412`. Before signing, the API rejects `size_bytes` below 1 or above 104857600 and any `content_type` outside the allow-list (FR-DOC-006). The documents bucket needs a CORS rule for the web origin allowing `PUT` with the headers `content-type` and `if-none-match`.
 
 ## 4. Versioning and compatibility
 

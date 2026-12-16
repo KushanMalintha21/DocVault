@@ -1,6 +1,6 @@
 # Infrastructure and Deployment
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-15 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
 
 Region is `ap-south-1` (Mumbai). Because of the roughly $100/month budget, the deployment follows the cost-constrained profile in [ADR-0007](adr/0007-cost-constrained-deployment-profile.md). Where this file differs from a "textbook" setup, the reason is cost, and the upgrade path is listed in section 9.
 
@@ -57,7 +57,7 @@ flowchart TB
 - **No NAT gateway.** ECS tasks run in public subnets with public IPs so they can reach AWS APIs and ECR. Their security groups allow **no inbound** traffic except API port from the ALB security group. Workers have no inbound rules at all.
 - RDS sits in isolated subnets with no internet route; it accepts connections only from the API and worker security groups.
 - An S3 gateway endpoint (free) keeps S3 traffic off the internet path. Interface endpoints are not used in v1 because each has an hourly cost.
-- Browsers upload and download directly with S3 using presigned URLs.
+- Browsers upload and download directly with S3 using presigned URLs. The documents bucket needs a CORS rule for the web origin (and `http://localhost:5173` in dev) allowing `PUT` with the headers `content-type` and `if-none-match`; without it browser uploads fail at the preflight (V-004). The spike signed URLs for the regional endpoint (`<bucket>.s3.ap-south-1.amazonaws.com`); keep that.
 - Public IPv4 addresses are billed; the number of tasks and load balancer subnets affects cost.
 
 ## 4. Docker

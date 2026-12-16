@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [DATA_MODEL.md](DATA_MODEL.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/README.md](adr/README.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [DATA_MODEL.md](DATA_MODEL.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/README.md](adr/README.md)
 
 ## 1. Overview
 
@@ -52,7 +52,7 @@ sequenceDiagram
     B->>A: POST /documents (name, size, type, folder)
     A->>A: authorize(Editor on folder), validate size and type
     A->>D: insert document + version (upload_status = pending)
-    A-->>B: presigned PUT URL (size and type constrained)
+    A-->>B: presigned PUT URL (exact size, type and no-overwrite signed)
     B->>S: PUT file
     S->>G: new object scanned
     G->>Q: scan result event (via EventBridge)

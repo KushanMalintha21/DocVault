@@ -1,6 +1,6 @@
 # Security
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md), [adr/0008-browser-and-local-development-authentication.md](adr/0008-browser-and-local-development-authentication.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md), [adr/0008-browser-and-local-development-authentication.md](adr/0008-browser-and-local-development-authentication.md)
 
 Baseline: OWASP Top 10 and ASVS Level 2 as guidance (NFR-SEC-004), with no specific regulatory regime (R-008). If a regime is adopted later (ISO 27001, SOC 2, GDPR), add a control mapping here.
 
@@ -43,10 +43,10 @@ Baseline: OWASP Top 10 and ASVS Level 2 as guidance (NFR-SEC-004), with no speci
 
 ## 5. Upload and download safety
 
-- Size limit and type allow-list enforced at presign time and re-checked by the worker (FR-DOC-006).
+- Size limit and type allow-list enforced at presign time and re-checked by the worker (FR-DOC-006). The presigned PUT signs the exact size and type, so S3 itself rejects anything else (V-004).
 - Worker sniffs content type from bytes; mismatches are rejected.
 - Downloads served with `Content-Disposition: attachment`; previews (P2) render PDFs and images only, never raw HTML.
-- Presigned URLs expire in minutes and are scoped to one object and method.
+- Presigned URLs expire in minutes and are scoped to one object and method. Upload URLs also sign `If-None-Match: *`, so replaying one cannot overwrite the object.
 - Every upload is scanned with GuardDuty Malware Protection for S3 and stays unavailable until the scan reports clean (FR-DOC-010, [ADR-0005](adr/0005-direct-s3-upload-and-sqs-worker.md)). Infected objects are removed, the version is marked `quarantined`, an audit event is written and an alert is sent. Scan failures or unsupported results mark the version `rejected`.
 - Office-to-PDF conversion (P2) runs in an isolated worker container with no network egress beyond S3 and no secrets.
 

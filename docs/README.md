@@ -1,6 +1,6 @@
 # Documentation Index and Markdown Registry
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
 
 This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below. There is no automated check, so keep it accurate by hand.
 
@@ -43,7 +43,7 @@ This is the single source of truth for which Markdown files exist in the reposit
 | `docs/adr/0002-ecs-fargate-s3-cloudfront.md` | Decision: ECS Fargate compute, S3 + CloudFront frontend | Developers | Accepted |
 | `docs/adr/0003-cognito-authentication.md` | Decision: Cognito for authentication | Developers | Accepted |
 | `docs/adr/0004-postgres-fts-and-textract.md` | Decision: PostgreSQL full-text search with Textract OCR | Developers | Accepted |
-| `docs/adr/0005-direct-s3-upload-and-sqs-worker.md` | Decision: presigned uploads, GuardDuty malware scan, SQS worker | Developers | Proposed |
+| `docs/adr/0005-direct-s3-upload-and-sqs-worker.md` | Decision: presigned uploads, GuardDuty malware scan, SQS worker | Developers | Accepted |
 | `docs/adr/0006-terraform-for-iac.md` | Decision: Terraform for infrastructure as code | Developers | Accepted |
 | `docs/adr/0007-cost-constrained-deployment-profile.md` | Decision: minimal footprint to fit the $100/month budget | Developers, project lead | Proposed |
 | `docs/adr/0008-browser-and-local-development-authentication.md` | Decision: SPA PKCE with in-memory tokens; shared dev Cognito pool | Developers | Accepted |
