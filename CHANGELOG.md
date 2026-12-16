@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Changed
 
+- 2026-12-17: V-002 verified (R-029): GuardDuty Malware Protection for S3 works in `ap-south-1`; event format, tagging behaviour and the IAM role that worked are recorded in PHASE0_SPIKE, and ARCHITECTURE 3.1 now states the real event format. New open item V-002b for the size and archive limits. ADR-0005 stays Proposed until V-004.
 - 2026-12-17: Phase 0 spike progress: V-001 verified (Textract works in `ap-south-1`, async limits recorded as R-027) and OQ-019 resolved (R-028, $100 is the account total; `docvault-monthly` AWS budget created). ARCHITECTURE 3.2 now states the OCR limits. V-002 to V-005 still open.
 - 2026-12-17: Added `docs/PHASE0_SPIKE.md`, the step-by-step checklist for the Phase 0 verification tasks V-001 to V-005 (and OQ-019), with a results table. No decisions changed.
 - 2026-12-17: Audit event writer (FR-AUD-001 to 003 foundation): migration `0002` (`audit_events`), `services/audit.record()`, request context for IP and user agent, a restricted `docvault_app` database role that cannot update or delete audit events (created by `python -m app.db.bootstrap`, run by Compose as `db-bootstrap`) and an append-only trigger. The API and worker now connect as that role; migrations run as the owner. Existing `.env` files need `APP_DB_PASSWORD` (see `.env.example`). No endpoint writes audit events yet.

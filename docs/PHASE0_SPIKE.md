@@ -111,8 +111,61 @@ For each check, add a line below, then update the other documents.
 | Check | Date | Outcome | Notes |
 | --- | --- | --- | --- |
 | V-001 Textract | 2026-12-17 | Pass | Async job on a 1-page PDF in `ap-south-1` succeeded with 99.7 to 100% confidence. Limits from the AWS docs: PDF and TIFF 500 MB and 3,000 pages (async); JPEG and PNG 10 MB; sync is 1 page and 10 MB. GIF is not supported. Price found: $1.50 per 1,000 pages for Detect Document Text (US West (Oregon); the Mumbai price was not shown on the pricing page, so confirm it in the Pricing Calculator); free tier for new accounts is 1,000 pages a month for 3 months |
-| V-002 GuardDuty Malware Protection | | | |
+| V-002 GuardDuty Malware Protection | 2026-12-17 | Pass (limits still to confirm, see V-002b) | A plan on a test bucket in `ap-south-1` went ACTIVE. Clean file: `NO_THREATS_FOUND`; EICAR: `THREATS_FOUND` (engine BITDEFENDER). Both events arrived about 1 second after upload and the objects were tagged `GuardDutyMalwareScanStatus`. Price from the pricing page: US East (N. Virginia) $0.09 per GB scanned and about $0.215 per 1,000 objects; free tier 1,000 requests and 1 GB a month; the Mumbai price was not shown, so confirm it in the Pricing Calculator. Not tested: unsupported, failed or oversized objects |
 | V-003 SES production access | | | |
 | V-004 Presigned PUT versus POST | | | |
 | V-005 Cost estimate | | | |
 | OQ-019 Budget is the total | 2026-12-17 | Yes | Whole account; no resources from the earlier project. Budget `docvault-monthly` created |
+
+### V-002 sample events (account ID and event ID removed)
+
+Both arrive on the default event bus with `source` `aws.guardduty` and `detail-type` `GuardDuty Malware Protection Object Scan Result`.
+
+```json
+{
+  "version": "0",
+  "detail-type": "GuardDuty Malware Protection Object Scan Result",
+  "source": "aws.guardduty",
+  "time": "2026-12-16T17:41:58Z",
+  "region": "ap-south-1",
+  "resources": ["arn:aws:guardduty:ap-south-1:<ACCOUNT_ID>:malware-protection-plan/<plan-id>"],
+  "detail": {
+    "schemaVersion": "1.0",
+    "scanStatus": "COMPLETED",
+    "resourceType": "S3_OBJECT",
+    "s3ObjectDetails": {
+      "bucketName": "<bucket>",
+      "objectKey": "eicar.txt",
+      "eTag": "44d88612fea8a8f36de82e1278abb02f",
+      "versionId": null,
+      "s3Throttled": false
+    },
+    "scanResultDetails": {
+      "scanResultStatus": "THREATS_FOUND",
+      "threats": [
+        {
+          "name": "EICAR-Test-File (not a virus)",
+          "source": "BITDEFENDER",
+          "itemDetails": [{ "hash": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f", "itemPath": null }]
+        }
+      ],
+      "statusReasons": null
+    }
+  }
+}
+```
+
+A clean object has the same shape with `"scanResultStatus": "NO_THREATS_FOUND"`, `"threats": null` and `"statusReasons": null`. `scanStatus` was `COMPLETED` in every event seen; other values were not observed. `versionId` is null because the test bucket was not versioned; the documents bucket is versioned, so expect a value there.
+
+### IAM role that worked for the protection plan
+
+Terraform will need this. Trust: service principal `malware-protection-plan.guardduty.amazonaws.com`. Permissions, all scoped to the one bucket and to the managed rule `DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*`:
+
+- `events:PutRule`, `DeleteRule`, `PutTargets`, `RemoveTargets` on the managed rule, with the condition `events:ManagedBy = malware-protection-plan.guardduty.amazonaws.com`; and `events:DescribeRule`, `ListTargetsByRule` on it.
+- `s3:GetObject`, `GetObjectVersion` on `bucket/*`.
+- `s3:PutObjectTagging`, `GetObjectTagging`, `PutObjectVersionTagging`, `GetObjectVersionTagging` on `bucket/*` (tagging action enabled on the plan).
+- `s3:PutBucketNotification`, `GetBucketNotification` and `s3:ListBucket` on the bucket.
+- `s3:PutObject` on `bucket/malware-protection-resource-validation-object`.
+- If the bucket uses SSE-KMS, the role also needs KMS decrypt on the key (not tested here).
+
+An EventBridge rule on the pattern above delivered the events to an SQS queue whose policy allowed `events.amazonaws.com` to send from that rule. The GuardDuty detector did not need to be enabled.
