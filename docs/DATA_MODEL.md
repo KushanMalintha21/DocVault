@@ -1,6 +1,6 @@
 # Data Model
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md)
 
 Design-level model for PostgreSQL 16. The Alembic migrations become the source of truth once they exist; update this file in the same change as any migration.
 
@@ -136,14 +136,14 @@ Unique on (`resource_type`, `resource_id`, `principal_type`, `principal_id`).
 | id | bigint identity pk | |
 | occurred_at | timestamptz | |
 | actor_id | uuid null | Null for system actions |
-| actor_email | text | Denormalized so history survives user changes |
+| actor_email | text null | Denormalized so history survives user changes; null with `actor_id` for system actions and unauthenticated requests |
 | action | text | For example `document.download` |
-| target_type, target_id | | |
-| outcome | text | `success`, `denied`, `error` |
-| ip | inet null, user_agent text null, request_id text | |
+| target_type, target_id | text null | `target_id` is text so any identifier fits |
+| outcome | text | `success`, `denied`, `error` (check constraint) |
+| ip | inet null, user_agent text null, request_id text | The peer address; see the backend README for the load-balancer caveat |
 | details | jsonb | |
 
-The application database role has `INSERT` and `SELECT` only on this table (FR-AUD-003). A separate admin role runs migrations.
+Created by migration `0002`. There is no foreign key to `users`, so history survives any change there. The application database role (`docvault_app`) has `INSERT` and `SELECT` only on this table (FR-AUD-003); the owner role runs migrations. A trigger also rejects `UPDATE`, `DELETE` and `TRUNCATE` for every role, so a later migration must replace it deliberately (for example for retention in Phase 3). The role is created by `python -m app.db.bootstrap`.
 
 ## 4. Effective permission
 

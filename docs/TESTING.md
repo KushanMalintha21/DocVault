@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [DEVELOPMENT.md](DEVELOPMENT.md), [SECURITY.md](SECURITY.md), [REQUIREMENTS.md](REQUIREMENTS.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [DEVELOPMENT.md](DEVELOPMENT.md), [SECURITY.md](SECURITY.md), [REQUIREMENTS.md](REQUIREMENTS.md)
 
 ## 1. Principles
 
@@ -37,7 +37,7 @@ For each endpoint, tests cover this grid of actors against a resource:
 
 Search tests additionally verify that unauthorized documents, counts and snippets never appear.
 
-Backend integration tests run against a real PostgreSQL 16 (a Compose service locally, a service container in CI) in a dedicated test database that is rebuilt from the Alembic migrations on every run; each test is rolled back afterwards.
+Backend integration tests run against a real PostgreSQL 16 (a Compose service locally, a service container in CI) in a dedicated test database that is rebuilt from the Alembic migrations on every run; each test is rolled back afterwards. The suite also connects as the restricted application role to prove it cannot update, delete or truncate audit events (FR-AUD-003).
 
 ## 4. What is mocked
 

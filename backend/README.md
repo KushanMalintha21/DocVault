@@ -1,19 +1,22 @@
 # Backend
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), [../docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), [../docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md)
 
 FastAPI API and SQS worker (same codebase, two entrypoints). Layering is router, service, model; see [ARCHITECTURE.md](../docs/ARCHITECTURE.md) section 4.
 
 ## Current state
 
-- App factory, settings, async DB session, Alembic with migration `0001` (the `users` table), and a placeholder worker that idles.
+- App factory, settings, async DB session, Alembic with migrations `0001` (`users`) and `0002` (`audit_events`), and a placeholder worker that idles.
 - Health: `GET /health/live` and `GET /health/ready` (unversioned, no auth).
 - Authentication: Cognito access tokens are validated on every request (`app/core/security.py`): signature via JWKS, issuer, expiry, `token_use=access` and `client_id`. `sub` maps to an active row in `users`; unknown and inactive users get 401 (FR-AUTH-004, FR-AUTH-005).
 - `GET /api/v1/me` returns the signed-in user.
 - `services/access.py: authorize()` is the single authorization entry point. For now it covers the inactive-user and Admin rules and denies everything else; folder and document ACL rules arrive with the folders slice.
 - Errors are RFC 9457 `application/problem+json` with a `request_id`; `X-Request-ID` is accepted and echoed.
 
-Not built yet: invited-user provisioning, groups, the audit event writer and the database role restrictions.
+- Audit: `services/audit.record()` adds an event (actor, action, target, outcome, IP, user agent, request ID, details) to the caller's session, so it commits or rolls back with the change it describes. Services call it for every state-changing action, including denied attempts; routers do not. `details` must never hold secrets (rejected if it does). `audit_events` is append-only: the restricted role `docvault_app` has INSERT and SELECT only, and a trigger blocks changes for every role (FR-AUD-001 to 003).
+- Database roles: migrations run as the owner (`MIGRATION_DATABASE_URL`), the API and worker as `docvault_app` (`DATABASE_URL`). Create the role with `python -m app.db.bootstrap` (idempotent; Compose runs it automatically).
+
+Not built yet: invited-user provisioning, groups, and audit calls on real actions (there are no state-changing endpoints yet).
 
 ## Commands
 
@@ -37,4 +40,6 @@ Tests need PostgreSQL. They use their own database (`TEST_DATABASE_URL`, default
 
 ## Known gaps
 
+- The audited IP is the peer address. Behind the ALB that is the load balancer, so reading the real client from `X-Forwarded-For` (trusting only the ALB hop) must be added with the deployment work.
+- Production role bootstrap (running `app.db.bootstrap` against RDS) is part of the Terraform and deploy work.
 The Docker image installs dev dependencies (so tests can run in Compose). A slimmer production image is created with the deployment pipeline.

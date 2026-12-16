@@ -1,6 +1,6 @@
 # Security
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md), [adr/0008-browser-and-local-development-authentication.md](adr/0008-browser-and-local-development-authentication.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md), [adr/0008-browser-and-local-development-authentication.md](adr/0008-browser-and-local-development-authentication.md)
 
 Baseline: OWASP Top 10 and ASVS Level 2 as guidance (NFR-SEC-004), with no specific regulatory regime (R-008). If a regime is adopted later (ISO 27001, SOC 2, GDPR), add a control mapping here.
 
@@ -11,7 +11,7 @@ Baseline: OWASP Top 10 and ASVS Level 2 as guidance (NFR-SEC-004), with no speci
 | Document files | Unauthorized read, public bucket, malicious upload | Private S3, presigned URLs with short expiry, server-side authorization, upload validation |
 | Metadata and ACLs | Broken access control, IDOR | Single `authorize()`, permission test matrix, 404 for unauthorized items |
 | Identities | Credential theft, session hijack | Cognito, MFA, short-lived tokens, strict CORS and CSP |
-| Audit trail | Tampering, deletion | Append-only DB role, CloudTrail, restricted admin access |
+| Audit trail | Tampering, deletion | Append-only DB role (INSERT and SELECT only) plus a trigger that rejects changes, written in the same transaction as the action, CloudTrail, restricted admin access |
 | AWS account | Over-privileged roles, leaked keys | Least-privilege task roles, no static keys, OIDC for CI |
 
 ## 2. Authentication
