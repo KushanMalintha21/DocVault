@@ -2,7 +2,7 @@
 
 > **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [CLAUDE.md](../CLAUDE.md), [TESTING.md](TESTING.md), [ARCHITECTURE.md](ARCHITECTURE.md)
 
-The backend and frontend skeletons, Compose stack and CI workflow exist. Sections marked *planned* describe the intended workflow; update them as things become real. The Compose stack (db, localstack, backend, worker, frontend) was verified on 2026-12-15: all services start, `/healthz` and `/readyz` respond, and the backend tests and `alembic upgrade head` run in the container.
+The backend and frontend skeletons, Compose stack and CI workflow exist. Sections marked *planned* describe the intended workflow; update them as things become real. The Compose stack (db, localstack, backend, worker, frontend) was verified on 2026-12-15: all services start, `/health/live` and `/health/ready` respond, and the backend tests and `alembic upgrade head` run in the container.
 
 ## 1. Prerequisites
 

@@ -4,11 +4,15 @@ name: docvault
 x-backend-env: &backend-env
   ENVIRONMENT: local
   DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
+  COGNITO_APP_CLIENT_ID: ${COGNITO_APP_CLIENT_ID:-}
   AWS_REGION: ap-south-1
   AWS_ENDPOINT_URL: http://localstack:4566
   AWS_ACCESS_KEY_ID: test
   AWS_SECRET_ACCESS_KEY: test
   DOCUMENTS_BUCKET: docvault-documents-local
+  # Tests use their own database so they never touch development data.
+  TEST_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/docvault_test
 
 services:
   db:

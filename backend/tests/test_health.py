@@ -1,7 +1,6 @@
 from collections.abc import AsyncIterator
 
-import pytest
-from httpx import ASGITransport, AsyncClient
+from httpx import AsyncClient
 
 from app.db.session import get_session
 from app.main import app
@@ -23,26 +22,25 @@ def _override(fail: bool) -> None:
     app.dependency_overrides[get_session] = fake
 
 
-@pytest.fixture
-async def client() -> AsyncIterator[AsyncClient]:
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        yield c
-    app.dependency_overrides.clear()
-
-
 async def test_liveness(client: AsyncClient) -> None:
-    resp = await client.get("/healthz")
+    resp = await client.get("/health/live")
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok"}
 
 
 async def test_readiness_ok(client: AsyncClient) -> None:
     _override(fail=False)
-    resp = await client.get("/readyz")
+    resp = await client.get("/health/ready")
     assert resp.status_code == 200
 
 
 async def test_readiness_db_down(client: AsyncClient) -> None:
     _override(fail=True)
-    resp = await client.get("/readyz")
+    resp = await client.get("/health/ready")
     assert resp.status_code == 503
+    assert resp.headers["content-type"].startswith("application/problem+json")
+
+
+async def test_health_needs_no_authentication(client: AsyncClient) -> None:
+    resp = await client.get("/health/live")
+    assert resp.status_code == 200

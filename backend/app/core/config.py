@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     database_url: str = Field(description="SQLAlchemy async URL, e.g. postgresql+asyncpg://...")
     cors_origins: list[str] = Field(default=["http://localhost:5173"])
 
+    # Cognito (dev pool locally, production pool on AWS). If unset, every authenticated
+    # request is rejected (fail closed).
+    cognito_user_pool_id: str | None = None
+    cognito_app_client_id: str | None = None
+
     aws_region: str = "ap-south-1"
     # Set only for local development (LocalStack); leave empty on AWS.
     aws_endpoint_url: str | None = None

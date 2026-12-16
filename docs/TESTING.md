@@ -37,6 +37,8 @@ For each endpoint, tests cover this grid of actors against a resource:
 
 Search tests additionally verify that unauthorized documents, counts and snippets never appear.
 
+Backend integration tests run against a real PostgreSQL 16 (a Compose service locally, a service container in CI) in a dedicated test database that is rebuilt from the Alembic migrations on every run; each test is rolled back afterwards.
+
 ## 4. What is mocked
 
 | Dependency | Unit and integration | Staging |

@@ -9,13 +9,13 @@ from app.db.session import get_session
 router = APIRouter(tags=["health"])
 
 
-@router.get("/healthz")
+@router.get("/health/live")
 async def liveness() -> dict[str, str]:
     """Liveness: the process is up. Used by the container health check."""
     return {"status": "ok"}
 
 
-@router.get("/readyz")
+@router.get("/health/ready")
 async def readiness(session: Annotated[AsyncSession, Depends(get_session)]) -> dict[str, str]:
     """Readiness: the database answers."""
     try:

@@ -1,6 +1,6 @@
 # Data Model
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md)
 
 Design-level model for PostgreSQL 16. The Alembic migrations become the source of truth once they exist; update this file in the same change as any migration.
 
@@ -33,6 +33,8 @@ erDiagram
 ## 3. Tables (Phase 1)
 
 ### users
+
+Created by migration `0001` (with the `citext` extension and the `user_role` enum). `cognito_sub` and `email` are unique. `groups` and the other tables follow with their slices.
 
 | Column | Type | Notes |
 | --- | --- | --- |
