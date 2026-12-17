@@ -60,6 +60,24 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run build
 
+  terraform:
+    # Formatting and validation only. No AWS credentials and no plan or apply in CI yet.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - run: terraform fmt -check -recursive -diff
+      - run: |
+          for root in bootstrap environments/dev; do
+            terraform -chdir="$root" init -backend=false -input=false
+            terraform -chdir="$root" validate
+          done
+
   image-scan:
     # Only the backend image ships to AWS. The frontend image is a local dev server;
     # production assets go to S3 + CloudFront, and frontend dependencies are covered by npm audit.

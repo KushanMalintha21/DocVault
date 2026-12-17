@@ -1,6 +1,6 @@
 # Infrastructure and Deployment
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
 
 Region is `ap-south-1` (Mumbai). Because of the roughly $100/month budget, the deployment follows the cost-constrained profile in [ADR-0007](adr/0007-cost-constrained-deployment-profile.md). Where this file differs from a "textbook" setup, the reason is cost, and the upgrade path is listed in section 9.
 
@@ -93,7 +93,7 @@ CI authenticates to AWS through GitHub OIDC; no stored AWS keys. Database migrat
 
 ## 6. Infrastructure as code
 
-Terraform ([ADR-0006](adr/0006-terraform-for-iac.md)) under `infra/` with modules for network, database, storage, identity, compute and observability, and one root per environment. State in an S3 backend with locking. All resources tagged `project=docvault`, `environment`, `owner`. Staging must be fully destroyable with one command.
+Terraform ([ADR-0006](adr/0006-terraform-for-iac.md)) under `infra/` with modules for network, database, storage, identity, compute and observability, and one root per environment. State in an S3 backend with S3-native locking (`use_lockfile`, no DynamoDB table); the state bucket comes from a one-time `infra/bootstrap` root. So far there is the `identity` module and the `dev` root (the Cognito pool used for local development); see [../infra/README.md](../infra/README.md). All resources tagged `project=docvault`, `environment`, `owner`. Staging must be fully destroyable with one command.
 
 ## 7. Backup and disaster recovery
 

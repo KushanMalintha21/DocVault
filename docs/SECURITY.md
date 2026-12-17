@@ -1,6 +1,6 @@
 # Security
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md), [adr/0008-browser-and-local-development-authentication.md](adr/0008-browser-and-local-development-authentication.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md), [adr/0008-browser-and-local-development-authentication.md](adr/0008-browser-and-local-development-authentication.md)
 
 Baseline: OWASP Top 10 and ASVS Level 2 as guidance (NFR-SEC-004), with no specific regulatory regime (R-008). If a regime is adopted later (ISO 27001, SOC 2, GDPR), add a control mapping here.
 
@@ -18,7 +18,7 @@ Baseline: OWASP Top 10 and ASVS Level 2 as guidance (NFR-SEC-004), with no speci
 
 - Cognito user pool, self sign-up disabled, Admin-invited users only (FR-AUTH-002).
 - Authorization Code + PKCE; no implicit flow.
-- Password policy and MFA configured in Cognito; MFA enforced for all users once confirmed (FR-AUTH-003).
+- Password policy and MFA configured in Cognito; MFA enforced for all users once confirmed (FR-AUTH-003). MFA uses authenticator-app (TOTP) codes only: SMS MFA is not enabled because it is billed per message. The dev pool has MFA optional; production sets it to `ON`.
 - API validates signature (JWKS), `iss`, `client_id`, `exp` and `token_use=access` on every request.
 - Tokens are held in memory only, never in `localStorage` or `sessionStorage`, and all token logic lives in one frontend module ([ADR-0008](adr/0008-browser-and-local-development-authentication.md)). A page reload re-authenticates through the Hosted UI.
 - Local development uses a separate shared dev Cognito pool. There is no auth bypass or dev-only issuer in the code.
