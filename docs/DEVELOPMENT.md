@@ -25,6 +25,8 @@ docker compose run --rm backend alembic upgrade head
 
 Frontend on `http://localhost:5173` (this exact origin is the allowed callback URL in the dev Cognito pool), API on `http://localhost:8000` (OpenAPI at `/docs`). Ports may change; this file and the Cognito app client must be updated if they do. `.env` must hold the dev Cognito pool ID, app client ID and Hosted UI URL (never secrets in git); create the pool and read the IDs from `terraform output` as described in [../infra/README.md](../infra/README.md), then create the first Admin with `python -m app.cli.create_admin` (same file). Locally the worker uses the fake OCR provider and fake malware scanner.
 
+Changing an endpoint or schema also means regenerating the client: `docker compose run --rm backend python -m app.cli.export_openapi` (updates `backend/openapi.json`), then `npm --prefix frontend run api:generate` (updates `frontend/src/lib/api/schema.d.ts`). Commit both files with the change; CI fails otherwise.
+
 ## 3. Repository layout
 
 See the layout in [../README.md](../README.md). Backend and frontend internal structure is in [ARCHITECTURE.md](ARCHITECTURE.md) sections 4 and 5.

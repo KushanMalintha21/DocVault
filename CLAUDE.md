@@ -60,6 +60,7 @@ The backend and frontend skeletons exist. Update this section as commands change
 | Start local stack (copy `.env.example` to `.env` first) | `docker compose up --build` | Available |
 | Run backend tests | `docker compose run --rm backend pytest` (or `pytest` in `backend/`) | Available |
 | Run frontend tests | `npm --prefix frontend test` | Available |
+| Regenerate the API client after changing an endpoint | `docker compose run --rm backend python -m app.cli.export_openapi`, then `npm --prefix frontend run api:generate` | Available (CI fails if either is stale) |
 | Apply migrations | `docker compose run --rm backend alembic upgrade head` | Available |
 | Create the first Admin | `docker compose run --rm backend python -m app.cli.create_admin EMAIL --name NAME` | Available (needs the dev Cognito pool and AWS credentials, see infra/README.md) |
 

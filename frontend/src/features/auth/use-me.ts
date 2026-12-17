@@ -1,22 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import { apiRequest } from '@/lib/api'
+import { unwrap, useApi, type Schemas } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 
-/** Mirrors the API's `MeResponse`. Replaced by the generated client type. */
-export interface Me {
-  id: string
-  email: string
-  display_name: string
-  role: 'admin' | 'member' | 'viewer'
-}
+export type Me = Schemas['MeResponse']
 
 /** The signed-in user's DocVault profile. A 401/403 means the account is not set up here. */
 export function useMe() {
-  const { view, client } = useAuth()
+  const { view } = useAuth()
+  const api = useApi()
   return useQuery({
     queryKey: ['me'],
-    queryFn: () => apiRequest<Me>(client!, '/me'),
-    enabled: view.status === 'signed-in' && client !== null,
+    queryFn: async () => unwrap(await api!.GET('/api/v1/me')),
+    enabled: view.status === 'signed-in' && api !== null,
     retry: false,
   })
 }

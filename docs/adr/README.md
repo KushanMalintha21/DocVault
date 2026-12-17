@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md), [../ARCHITECTURE.md](../ARCHITECTURE.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md), [../ARCHITECTURE.md](../ARCHITECTURE.md)
 
 An ADR captures one significant decision, its context and its consequences. ADRs are short and never silently rewritten.
 
@@ -25,6 +25,7 @@ An ADR captures one significant decision, its context and its consequences. ADRs
 | [0007](0007-cost-constrained-deployment-profile.md) | Cost-constrained deployment profile | Proposed |
 | [0008](0008-browser-and-local-development-authentication.md) | Browser and local-development authentication | Accepted |
 | [0009](0009-ui-stack-tailwind-shadcn.md) | UI stack with Tailwind CSS and shadcn/ui | Accepted |
+| [0010](0010-generated-typescript-api-client.md) | Generated TypeScript API client with openapi-typescript and openapi-fetch | Accepted |
 
 ## Template
 

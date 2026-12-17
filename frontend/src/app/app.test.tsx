@@ -78,10 +78,9 @@ test('a signed-in user sees their name and role, and can sign out', async () => 
   renderApp(client)
 
   expect(await screen.findByText('Ada · admin')).toBeInTheDocument()
-  expect(vi.mocked(fetch).mock.calls[0][0]).toBe('http://localhost:8000/api/v1/me')
-  expect(new Headers(vi.mocked(fetch).mock.calls[0][1]?.headers).get('Authorization')).toBe(
-    'Bearer a',
-  )
+  const request = vi.mocked(fetch).mock.calls[0][0] as Request
+  expect(request.url).toBe('http://localhost:8000/api/v1/me')
+  expect(request.headers.get('Authorization')).toBe('Bearer a')
 
   navigate.mockClear()
   await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))

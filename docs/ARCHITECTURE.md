@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [DATA_MODEL.md](DATA_MODEL.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/README.md](adr/README.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [DATA_MODEL.md](DATA_MODEL.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/README.md](adr/README.md)
 
 ## 1. Overview
 
@@ -129,7 +129,7 @@ frontend/src/
 └── test/
 ```
 
-The API client is generated from the backend OpenAPI schema so types cannot drift. All token handling lives in one `lib/auth` module with in-memory tokens ([ADR-0008](adr/0008-browser-and-local-development-authentication.md)). UI is Tailwind CSS with shadcn/ui components in `components/ui` ([ADR-0009](adr/0009-ui-stack-tailwind-shadcn.md)).
+The API client types are generated from the backend OpenAPI schema (`backend/openapi.json`) with `openapi-typescript` and called through `openapi-fetch`, so types cannot drift; both files are committed and checked in CI ([ADR-0010](adr/0010-generated-typescript-api-client.md)). All token handling lives in one `lib/auth` module with in-memory tokens ([ADR-0008](adr/0008-browser-and-local-development-authentication.md)). UI is Tailwind CSS with shadcn/ui components in `components/ui` ([ADR-0009](adr/0009-ui-stack-tailwind-shadcn.md)).
 
 ## 6. Cross-cutting concerns
 
