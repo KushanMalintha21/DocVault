@@ -48,7 +48,7 @@ Needs Terraform 1.10 or newer and the AWS CLI signed in (`aws sso login --profil
    terraform apply
    ```
 
-3. **Point local development at it:** copy `cognito_user_pool_id` and `cognito_app_client_id` from `terraform output` into `.env` as `COGNITO_USER_POOL_ID` and `COGNITO_APP_CLIENT_ID`, then restart the backend. Both are public identifiers, not secrets.
+3. **Point local development at it:** copy `cognito_user_pool_id`, `cognito_app_client_id` and `cognito_hosted_ui_base_url` from `terraform output` into `.env` as `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID` and `COGNITO_HOSTED_UI_URL`, then restart the backend and frontend (`docker compose up -d`). All three are public identifiers, not secrets. The frontend then shows a Sign in button that goes to the Hosted UI.
 
 `backend.hcl` and `terraform.tfvars` are git-ignored. The lock file `.terraform.lock.hcl` is committed.
 

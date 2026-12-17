@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Added
 
+- 2026-12-18: Frontend sign-in (`frontend/src/lib/auth`): Authorization Code with PKCE through the Cognito Hosted UI, tokens in memory only, refresh before expiry, sign-out with refresh-token revocation, and a shell that calls `GET /me` and shows the user's name and role (or tells a Cognito user with no DocVault account to ask an administrator). New settings `COGNITO_HOSTED_UI_URL` (Compose) and `VITE_*` variables for the frontend. 20 frontend tests. Not yet exercised against a real Hosted UI (no pool exists yet).
+
 - 2026-12-18: Invited-user provisioning (FR-AUTH-002, FR-AUTH-005): `POST`, `GET` and `PATCH /api/v1/admin/users` (Admin only) and the `python -m app.cli.create_admin` command for the first Admin. Cognito creates the account and emails the invitation; the API links it to a `users` row, audits every change (including denied attempts) and refuses to let an Admin deactivate or demote themselves. Deactivation blocks the next API call and also disables the Cognito account. New `app/identity/` package is the only code that calls Cognito's admin API. 128 backend tests pass at 95% coverage. Not yet exercised against a real Cognito pool (none exists until the dev pool is applied). New optional settings `COGNITO_AWS_*` for local credentials.
 
 ### Added (infrastructure)

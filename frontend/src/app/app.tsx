@@ -1,10 +1,31 @@
-import { Button } from '@/components/ui/button'
+import { HomePage } from '@/features/auth/home-page'
+import { Centered, SignedOutPage } from '@/features/auth/signed-out-page'
+import { useAuth } from '@/lib/auth'
 
 export function App() {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
-      <h1 className="text-3xl font-semibold text-foreground">DocVault</h1>
-      <Button>Sign in</Button>
-    </main>
-  )
+  const { view, signIn } = useAuth()
+
+  switch (view.status) {
+    case 'unconfigured':
+      return (
+        <Centered>
+          <p role="alert" className="max-w-md text-sm text-muted-foreground">
+            Sign-in is not configured. Set VITE_COGNITO_HOSTED_UI_URL and VITE_COGNITO_APP_CLIENT_ID
+            (see docs/DEVELOPMENT.md).
+          </p>
+        </Centered>
+      )
+    case 'loading':
+      return (
+        <Centered>
+          <p className="text-sm text-muted-foreground">Signing you in…</p>
+        </Centered>
+      )
+    case 'error':
+      return <SignedOutPage onSignIn={() => void signIn()} message={view.message} />
+    case 'signed-out':
+      return <SignedOutPage onSignIn={() => void signIn()} />
+    case 'signed-in':
+      return <HomePage />
+  }
 }
