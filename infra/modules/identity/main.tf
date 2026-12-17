@@ -25,8 +25,10 @@ resource "aws_cognito_user_pool" "this" {
 
     invite_message_template {
       email_subject = "You have been invited to DocVault"
-      email_message = "You have been invited to DocVault. Sign in with the username {username} and the temporary password {####}. You will be asked to choose a new password."
-      sms_message   = "DocVault username {username}, temporary password {####}"
+      # Users sign in with their email address. Cognito requires {username}, which for this pool is an
+      # internal ID rather than the email, so the text must not tell people to type it.
+      email_message = "You have been invited to DocVault. Sign in with your email address and the temporary password {####}. You will be asked to choose a new password. (Account ID: {username})"
+      sms_message   = "DocVault account {username}, temporary password {####}"
     }
   }
 
