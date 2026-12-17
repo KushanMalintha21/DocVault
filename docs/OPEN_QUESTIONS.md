@@ -12,6 +12,7 @@ Rule: do not guess an open item in code or docs. Work around it, or ask. When re
 | --- | --- | --- | --- |
 | OQ-020 | The V-005 estimate is $91.70 a month before headroom and $101 to $105 with 10 to 15 percent, so it is at or just over the $100 budget. (1) Adopt the cost levers (API task on ARM at 0.25 vCPU and 0.5 GB brings it to about $78, or $90 with 15 percent) or raise the budget? (2) Does the $100 include tax? The estimate excludes it; if the account is billed with GST (about 18 percent) and the `docvault-monthly` budget counts tax, the real figure is higher | Plan with the cost levers; ADR-0007 stays Proposed until answered | Infrastructure build (Phase 0 exit) |
 | OQ-021 | Password-protected files (for example a protected PDF or Office file) cannot be scanned by GuardDuty: the scan is skipped with `UNSUPPORTED` / `PASSWORD_PROTECTED`, and where it cannot tell a file is protected it scans only the encrypted bytes. Under ADR-0005 they would be `rejected`. Should users be able to upload them anyway (for example after an Admin approves, or with a visible "not scanned" flag), or are they refused? | Refuse them (`rejected` with the reason shown to the uploader), the secure default | Phase 1 upload slice |
+| OQ-022 | Which domain name will DocVault use (web, API and sending email), and who controls its DNS? None exists in the AWS account (no Route 53 hosted zone or registered domain, checked 2026-12-17). It is needed for the SES sending identity and production access (V-003), for ACM certificates, so for HTTPS on the ALB (a publicly trusted certificate needs a domain) and a custom name on CloudFront, and for the production Cognito callback URLs. Registration is about $1 a month for a common domain and is not in the V-005 total | None. Phase 2 email notifications stay in-app only; local development and the dev Cognito pool are not affected | V-003, production HTTPS, Phase 2 email |
 | OQ-012 | Actual retention rules and legal drivers; who is the Records Manager. Answered "not known yet" on 2026-12-10 | Retention design stays fully configurable; gather rules from the business before Phase 3 | P3 |
 
 ## Phase 0 verification tasks (not questions, but must be confirmed before they are relied on)
@@ -20,7 +21,7 @@ These facts were assumed from general knowledge and must be checked against curr
 
 | ID | Verify | If it fails |
 | --- | --- | --- |
-| V-003 | SES in `ap-south-1`: production access request (leaving sandbox) is approved | Start the request early in Phase 0; use in-app notifications only until approved |
+| V-003 | SES in `ap-south-1`: production access request (leaving sandbox) is approved. **Blocked: no domain yet (OQ-022); sandbox status checked 2026-12-17** | Start the request early in Phase 0; use in-app notifications only until approved |
 
 ## Resolved
 
