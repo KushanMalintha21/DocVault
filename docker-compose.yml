@@ -94,6 +94,11 @@ services:
     build: ./frontend
     ports:
       - '5173:5173'
+    environment:
+      # Public identifiers for the Hosted UI sign-in (frontend/src/lib/auth). Empty until the dev pool exists.
+      VITE_COGNITO_HOSTED_UI_URL: ${COGNITO_HOSTED_UI_URL:-}
+      VITE_COGNITO_APP_CLIENT_ID: ${COGNITO_APP_CLIENT_ID:-}
+      VITE_API_BASE_URL: http://localhost:8000
     volumes:
       - ./frontend:/app
       - /app/node_modules

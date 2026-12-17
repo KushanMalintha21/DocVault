@@ -15,7 +15,7 @@
 | Unit (backend) | Services, permission logic, validators, extraction helpers | `pytest` |
 | Integration (backend) | API with a real PostgreSQL and emulated S3/SQS | `pytest`, `httpx`, Testcontainers or Compose Postgres, LocalStack or `moto` |
 | Contract | API conforms to its OpenAPI schema; frontend client generated from it | Schema checks in CI, optionally Schemathesis |
-| Unit (frontend) | Components, hooks, auth module | Vitest, Testing Library |
+| Unit (frontend) | Components, hooks, auth module (PKCE, state check, single use of the code, refresh, sign-out, no token in storage); the Hosted UI is replaced by an injected fake `fetch` | Vitest, Testing Library |
 | End to end | Critical user journeys against the full Compose stack | Playwright |
 | Security | Permission matrix, upload validation, dependency and image scans | `pytest`, `pip-audit`, `npm audit`, Trivy |
 | Performance | Search and folder listing at target scale | k6 or Locust, run before release |
