@@ -60,7 +60,19 @@ The API answers `401` for any Cognito user that has no row in its `users` table,
 docker compose run --rm backend python -m app.cli.create_admin you@example.com --name "Your Name"
 ```
 
-It needs real AWS credentials in `.env` (see [../backend/README.md](../backend/README.md)). Cognito emails you a temporary password; sign in through the Hosted UI and choose a new one. After that, invite everyone else with `POST /api/v1/admin/users`.
+It needs real AWS credentials (see [../backend/README.md](../backend/README.md)). Without putting them in `.env`, pass your SSO session for just this command (Git Bash):
+
+```bash
+eval "$(aws configure export-credentials --profile <profile> --format env-no-export | sed 's/^/export /')"
+docker compose run --rm -e COGNITO_AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" -e COGNITO_AWS_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY" -e COGNITO_AWS_SESSION_TOKEN="$AWS_SESSION_TOKEN" \
+  backend python -m app.cli.create_admin you@example.com --name "Your Name"
+```
+
+Cognito emails you a temporary password; sign in at `http://localhost:5173` with your email address and that password, and choose a new one. After that, invite everyone else with `POST /api/v1/admin/users`.
+
+If the emailed password is rejected, set one directly (it is still temporary, and Cognito makes you change it at first sign-in): `aws cognito-idp admin-set-user-password --user-pool-id <pool-id> --username <email> --password '<temporary password>' --no-permanent`.
+
+This flow was run end to end on 2026-12-18 against the real dev pool: create the Admin, sign in through the Hosted UI, `GET /me`.
 
 ## CI
 
