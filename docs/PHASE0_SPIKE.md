@@ -113,7 +113,8 @@ For each check, add a line below, then update the other documents.
 | Check | Date | Outcome | Notes |
 | --- | --- | --- | --- |
 | V-001 Textract | 2026-12-17 | Pass | Async job on a 1-page PDF in `ap-south-1` succeeded with 99.7 to 100% confidence. Limits from the AWS docs: PDF and TIFF 500 MB and 3,000 pages (async); JPEG and PNG 10 MB; sync is 1 page and 10 MB. GIF is not supported. Price found: $1.50 per 1,000 pages for Detect Document Text (US West (Oregon); the Mumbai price was not shown on the pricing page; the price list later confirmed $1.50 per 1,000 pages in Mumbai, see V-005); free tier for new accounts is 1,000 pages a month for 3 months |
-| V-002 GuardDuty Malware Protection | 2026-12-17 | Pass (limits still to confirm, see V-002b) | A plan on a test bucket in `ap-south-1` went ACTIVE. Clean file: `NO_THREATS_FOUND`; EICAR: `THREATS_FOUND` (engine BITDEFENDER). Both events arrived about 1 second after upload and the objects were tagged `GuardDutyMalwareScanStatus`. Price from the pricing page: US East (N. Virginia) $0.09 per GB scanned and about $0.215 per 1,000 objects; free tier 1,000 requests and 1 GB a month; the Mumbai price was not shown there; the price list later gave $0.1125 per GB and $0.000271 per request for Mumbai, see V-005. Not tested: unsupported, failed or oversized objects |
+| V-002 GuardDuty Malware Protection | 2026-12-17 | Pass (limits checked in V-002b) | A plan on a test bucket in `ap-south-1` went ACTIVE. Clean file: `NO_THREATS_FOUND`; EICAR: `THREATS_FOUND` (engine BITDEFENDER). Both events arrived about 1 second after upload and the objects were tagged `GuardDutyMalwareScanStatus`. Price from the pricing page: US East (N. Virginia) $0.09 per GB scanned and about $0.215 per 1,000 objects; free tier 1,000 requests and 1 GB a month; the Mumbai price was not shown there; the price list later gave $0.1125 per GB and $0.000271 per request for Mumbai, see V-005. Not tested: unsupported, failed or oversized objects (documented, not observed: see V-002b) |
+| V-002b GuardDuty limits | 2026-12-17 | Pass: no change to the 100 MB cap or the design | Read from the AWS documentation, not tested with real objects. Maximum object size 100 GB (not adjustable), 100,000 extracted files, 100 nesting levels. Objects over a limit, password-protected files and archives with extreme compression get result `UNSUPPORTED` with a reason in `statusReasons`. New question OQ-021: password-protected uploads (R-032). Details below |
 | V-003 SES production access | | | |
 | V-004 Presigned PUT versus POST | 2026-12-16 | Pass: use presigned PUT (R-030) | Both enforce size and type in `ap-south-1`. A PUT with signed `Content-Length` and `Content-Type` accepts only that exact size and type (anything else is `403 SignatureDoesNotMatch`); a POST with `content-length-range` and a `Content-Type` condition rejects empty, oversized and wrong-type uploads with readable errors. PUT chosen: exact size, no API contract change, plain `fetch`, and `If-None-Match: *` blocks overwrites through a replayed URL. Browser uploads need a bucket CORS rule either way. Details below |
 | V-005 Cost estimate | 2026-12-17 | Done: $91.70 a month, $101 to $105 with headroom (OQ-020 open) | Built from the public AWS price lists for `ap-south-1` (R-031). Right at the $100 budget once 10 to 15 percent headroom is added, so ADR-0007 stays Proposed until OQ-020 is answered. Details below |
@@ -157,7 +158,7 @@ Both arrive on the default event bus with `source` `aws.guardduty` and `detail-t
 }
 ```
 
-A clean object has the same shape with `"scanResultStatus": "NO_THREATS_FOUND"`, `"threats": null` and `"statusReasons": null`. `scanStatus` was `COMPLETED` in every event seen; other values were not observed. `versionId` is null because the test bucket was not versioned; the documents bucket is versioned, so expect a value there.
+A clean object has the same shape with `"scanResultStatus": "NO_THREATS_FOUND"`, `"threats": null` and `"statusReasons": null`. `scanStatus` was `COMPLETED` in every event seen; the documentation also lists `SKIPPED` and `FAILED`, which were not observed (see V-002b). `versionId` is null because the test bucket was not versioned; the documents bucket is versioned, so expect a value there.
 
 ### IAM role that worked for the protection plan
 
@@ -269,3 +270,34 @@ With the two Graviton and 0.25 vCPU changes together the total is about $78, or 
 - Terraform state bucket, S3 access logs and CloudTrail log storage (a few cents).
 - Cognito SMS-based MFA. TOTP authenticator-app MFA is free; SMS goes through SNS and is billed per message, so choose TOTP (FR-AUTH-003 does not say which).
 - RDS `db.t4g.micro` has 1 GB of memory. It is the spike's stated assumption, but check it with a realistic data set before production; the next size up is +15.33 a month.
+
+### V-002b details
+
+Read on 2026-12-17 from the AWS GuardDuty User Guide pages "Quotas in Malware Protection for S3", "Capabilities of Malware Protection for S3", "Monitoring S3 object scans in Malware Protection for S3" and "Supportability of Amazon S3 features", plus the document history. The earlier attempt could not read these pages; they are now fetched as plain HTML. Nothing here was tested with real objects: the biggest objects, archives and password-protected files were not uploaded, so the event JSON for non-clean results below is from the documentation, not from a captured event.
+
+**Quotas** (per Region, none adjustable except the bucket count):
+
+| Quota | Value | Meaning for DocVault |
+| --- | --- | --- |
+| Maximum S3 object size | 100 GB | A thousand times our 100 MB cap (FR-DOC-006); no effect |
+| Extracted files | 100,000 | Applies to compound files; the page names MIME email, installers and OpenDocument files, and OOXML files are ZIP archives too. Normal documents are far below it |
+| Maximum nesting depth | 100 levels | Same |
+| Protected buckets | 1,000 (adjustable) | We need one. The document history says the limit was 25 before and the 1,000 applies to accounts that start using the feature on or after 2026-12-09 |
+| Extracted bytes and compression ratio | limits exist, values not published | A decompression bomb is not scanned and returns `UNSUPPORTED` |
+
+The document history says the extracted-file default was raised from 1,000 to 10,000 in September 2025 and both the file and depth quotas were raised again on 2026-06-11. The values above are the ones the quotas page shows today.
+
+**Result statuses** (`scanResultDetails.scanResultStatus`, also the value of the `GuardDutyMalwareScanStatus` tag, with the matching `scanStatus` of the event):
+
+| `scanResultStatus` | `scanStatus` | Meaning |
+| --- | --- | --- |
+| `NO_THREATS_FOUND`, `THREATS_FOUND` | `COMPLETED` | Observed in V-002 |
+| `UNSUPPORTED` | `SKIPPED` | Scan skipped; `statusReasons` has one of `OBJECT_SIZE_LIMIT_EXCEEDED`, `PASSWORD_PROTECTED`, `EXTRACTED_FILE_LIMIT_EXCEEDED`, `EXTRACTED_LEVEL_LIMIT_EXCEEDED`, `EXTRACTED_BYTE_LIMIT_EXCEEDED`, `EXTRACTION_RATIO_LIMIT_EXCEEDED`, `UNSUPPORTED_STORAGE_CLASS` |
+| `ACCESS_DENIED` | `SKIPPED` | `statusReasons`: `UNAUTHORIZED_TO_GET_OBJECT`, `UNAUTHORIZED_TO_ASSUME_ROLE`, `SSE_C_ENCRYPTED_OBJECT`, `BUCKET_NOT_FOUND`, or `OBJECT_E_TAG_CHANGED` (the object was replaced after the scan started; the newer object or version is scanned separately) |
+| `FAILED` | `FAILED` | Internal error in GuardDuty; the object can be scanned again on demand |
+
+**Encrypted and password-protected files.** GuardDuty supports all file formats. If it can detect that a file is password-protected, it tries common passwords on the original content; if they fail, the scan is skipped (`UNSUPPORTED`, `PASSWORD_PROTECTED`). For formats where it cannot detect password protection, it scans the encrypted bytes as an ordinary file, so a `NO_THREATS_FOUND` result does not mean the hidden content is clean. Client-side-encrypted objects are treated the same way. Server-side encryption with SSE-S3, SSE-KMS and DSSE-KMS (including customer managed keys) is supported, as long as the plan's IAM role may use the key; SSE-C is not supported.
+
+**Other S3 features that matter for the documents bucket.** Versioning is supported and every version is scanned. Objects in S3 Glacier Flexible Retrieval, Glacier Deep Archive and the Intelligent-Tiering Archive tiers cannot be scanned, so the bucket's lifecycle rules must not move objects there before the scan finishes (it takes about a second). Directory buckets (S3 Express One Zone) and Outposts are not supported. A plan can be limited to up to 5 prefixes.
+
+**Conclusion.** The limits do not constrain the design or the 100 MB cap. The one product effect is that password-protected files come back `UNSUPPORTED`, and under ADR-0005 an unsupported result marks the version `rejected`; that is OQ-021.

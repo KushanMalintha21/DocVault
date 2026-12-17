@@ -1,6 +1,6 @@
 # ADR-0005: Direct-to-S3 uploads, malware scan and an SQS-driven worker
 
-> **Status:** Accepted | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [../ARCHITECTURE.md](../ARCHITECTURE.md), [../SECURITY.md](../SECURITY.md), [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
+> **Status:** Accepted | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [../ARCHITECTURE.md](../ARCHITECTURE.md), [../SECURITY.md](../SECURITY.md), [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md)
 
 ## Context
 
@@ -29,5 +29,5 @@ Documents can be up to 100 MB. Streaming them through the API wastes API capacit
 - API stays small and fast; S3 handles transfer.
 - Uploads become available only after the scan completes, adding a short delay.
 - GuardDuty Malware Protection has a per-GB scan cost; include it in the budget estimate (V-005).
-- Accepted on 2026-12-16 after the Phase 0 spike: V-002 (GuardDuty available in `ap-south-1`, scan-result events as recorded in R-029) and V-004 (presigned PUT, R-030). V-002b (GuardDuty size and archive limits) is still open; it can lower the upload cap or add `rejected` cases but does not change this design.
+- Accepted on 2026-12-16 after the Phase 0 spike: V-002 (GuardDuty available in `ap-south-1`, scan-result events as recorded in R-029) and V-004 (presigned PUT, R-030). V-002b (GuardDuty size and archive limits) was checked on 2026-12-17 (R-032) and does not change this design; the one product effect, password-protected files returning `UNSUPPORTED`, is OQ-021.
 - Uploads need a CORS rule on the documents bucket for the web origin; the API must validate size and type before signing.
