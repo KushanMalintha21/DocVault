@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-18: Terraform for the dev Cognito user pool (`infra/`): a reusable `identity` module (user pool with Admin-only invitations, a public PKCE app client for the SPA, Hosted UI domain, TOTP-only MFA, no SMS and no advanced security so it stays free at this scale), the `environments/dev` root, and a one-time `bootstrap` root for the S3 state bucket (S3-native locking, no DynamoDB). CI gains a `terraform` job (`fmt -check` and `validate`, no AWS credentials). Validated and planned (4 resources) but **not applied**; applying needs the AWS account decision. SECURITY now states that MFA is TOTP only. `infra/README.md` documents setup and the current gap: the API returns 401 for a Cognito user without a `users` row until invited-user provisioning is built.
+
 ### Changed
 
 - 2026-12-17: V-003 checked and blocked: the AWS account is in the SES sandbox (200 emails per 24 hours) with no identities, and there is no domain anywhere in the account, so nothing was created or submitted. New open question OQ-022 (which domain, and who controls its DNS), which also blocks production HTTPS and Phase 2 email. V-003 stays in the verification list.

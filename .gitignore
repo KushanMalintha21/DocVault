@@ -41,3 +41,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Terraform per-machine files (the lock file .terraform.lock.hcl IS committed)
+backend.hcl
