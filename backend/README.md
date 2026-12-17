@@ -32,6 +32,7 @@ Run from the repository root with the Compose stack (`docker compose up`), or lo
 | Apply migrations | `alembic upgrade head` |
 | New migration | `alembic revision --autogenerate -m "short description"` |
 | Run API | `uvicorn app.main:app --reload` |
+| Export the OpenAPI schema | `python -m app.cli.export_openapi` (rewrites `openapi.json`; a test fails if it is stale) |
 | Run worker | `python -m app.worker` |
 
 Required environment: `DATABASE_URL` (SQLAlchemy async URL). Authentication also needs `COGNITO_USER_POOL_ID` and `COGNITO_APP_CLIENT_ID`; while they are unset every authenticated request is rejected. Inviting and disabling users additionally needs AWS credentials: on AWS the task role is used; locally the Compose containers carry LocalStack's fake keys, so put real temporary credentials in `.env` as `COGNITO_AWS_ACCESS_KEY_ID`, `COGNITO_AWS_SECRET_ACCESS_KEY` and `COGNITO_AWS_SESSION_TOKEN` (for example from `aws configure export-credentials --profile <profile> --format env-no-export`, renaming the variables). The Cognito client always uses the real AWS endpoint, never `AWS_ENDPOINT_URL`. See `app/core/config.py` for the rest.

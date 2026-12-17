@@ -1,6 +1,6 @@
 # Documentation Index and Markdown Registry
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [../CLAUDE.md](../CLAUDE.md), [../README.md](../README.md)
 
 This is the single source of truth for which Markdown files exist in the repository, what each is for, and who it is for. Every `.md` file must appear in the registry table below. There is no automated check, so keep it accurate by hand.
 
@@ -48,6 +48,7 @@ This is the single source of truth for which Markdown files exist in the reposit
 | `docs/adr/0007-cost-constrained-deployment-profile.md` | Decision: minimal footprint to fit the $100/month budget | Developers, project lead | Proposed |
 | `docs/adr/0008-browser-and-local-development-authentication.md` | Decision: SPA PKCE with in-memory tokens; shared dev Cognito pool | Developers | Accepted |
 | `docs/adr/0009-ui-stack-tailwind-shadcn.md` | Decision: Tailwind CSS and shadcn/ui | Developers | Accepted |
+| `docs/adr/0010-generated-typescript-api-client.md` | Decision: generated TypeScript API client (openapi-typescript, openapi-fetch) | Developers | Accepted |
 <!-- registry:end -->
 
 ## Planned Markdown files (not created yet)

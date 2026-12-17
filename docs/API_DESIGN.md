@@ -2,7 +2,7 @@
 
 > **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [SECURITY.md](SECURITY.md)
 
-The generated OpenAPI schema is the contract once the backend exists; this file records conventions and the planned endpoint surface.
+The generated OpenAPI schema is the contract; this file records conventions and the planned endpoint surface. The schema is committed as `backend/openapi.json` and the frontend's TypeScript types are generated from it ([ADR-0010](adr/0010-generated-typescript-api-client.md)). After changing a route or schema run `python -m app.cli.export_openapi` and `npm run api:generate`; the backend tests and CI fail if either file is stale. Error responses are declared as `application/problem+json` with a `ProblemDetails` body; request validation errors (422) still use FastAPI's default body.
 
 ## 1. Conventions
 
