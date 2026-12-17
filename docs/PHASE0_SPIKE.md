@@ -266,7 +266,7 @@ With the two Graviton and 0.25 vCPU changes together the total is about $78, or 
 **Not in the price lists or not counted:**
 - Fargate Spot (its price changes and is not in the list; the worker is priced at the on-demand rate, so this is conservative).
 - SQS (no regional price file; the first 1 million requests a month are free and this system will use far fewer).
-- Domain name registration (a separate Route 53 charge, about $1 a month for a common domain; V-003 already needs a domain).
+- Domain name registration (a separate Route 53 charge: $16 a year for `.com`, $1.33 a month, or $8 a year for `.in`; V-003 already needs a domain, see OQ-022).
 - Terraform state bucket, S3 access logs and CloudTrail log storage (a few cents).
 - Cognito SMS-based MFA. TOTP authenticator-app MFA is free; SMS goes through SNS and is billed per message, so choose TOTP (FR-AUTH-003 does not say which).
 - RDS `db.t4g.micro` has 1 GB of memory. It is the spike's stated assumption, but check it with a realistic data set before production; the next size up is +15.33 a month.
