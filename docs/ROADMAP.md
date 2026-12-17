@@ -1,8 +1,10 @@
 # Roadmap
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)
 
 There is no fixed deadline and the team is one developer working with Claude Code (R-024), so no dates are set. Phases are ordered by dependency; each has exit criteria that must be met before the next begins. Keep each task small enough to finish and document in one session.
+
+> **The project is stopped (2026-12-18).** Nothing below is scheduled. Done in Phase 0: scaffold, Dockerfiles and local stack, CI, the verification spikes (V-001, V-002, V-002b, V-004, V-005 recorded; V-003 blocked on a domain), the dev Cognito Terraform, Cognito sign-in with `GET /me`, admin-invited provisioning, the audit writer and DB role restrictions, per-directory READMEs, and the generated API client. Not done: the production and staging Terraform and pipeline, and V-003.
 
 ## Phase 0: Foundations
 

@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-18: The project is stopped. The dev Cognito pool, the Terraform state bucket and the `docvault-monthly` budget were deleted, and the local Docker project was removed; the code and documents are kept. `README.md`, `CLAUDE.md`, `docs/ROADMAP.md` and `infra/README.md` say so. Earlier entries below that mention the pool being applied describe the state at the time.
+
 ### Added
 
 - 2026-12-18: The dev Cognito pool and the Terraform state bucket (`docvault-tfstate-<account-id>`) are applied in the project's AWS account (`ap-south-1`), and the first Admin was created with `python -m app.cli.create_admin`. Sign-in through the Hosted UI and `GET /me` were checked end to end in the browser, which was the first run of the provisioning and frontend sign-in code against real Cognito. The invitation email no longer tells people to sign in with `{username}`, because for this pool that placeholder is an internal ID rather than the email address (the emailed-password flow was re-run with a second invited user after the change and signed in correctly). `infra/README.md` documents passing SSO credentials to `create_admin` and a fallback for a rejected temporary password; `docs/DEVELOPMENT.md` notes that a new npm dependency needs the frontend `node_modules` volume renewed.

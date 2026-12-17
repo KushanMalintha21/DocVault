@@ -4,6 +4,8 @@
 
 This file is read at the start of every Claude Code session. Keep it short and accurate. Detail lives in `docs/`.
 
+> **The project is stopped (2026-12-18).** No AWS resources exist (the dev Cognito pool, state bucket and budget were deleted), so do not assume a pool, a bucket or credentials. Do not start new work or suggest next steps unless the project lead resumes it. See [README.md](README.md).
+
 ## 1. Project in one paragraph
 
 **DocVault**, an internal document management system for a single organization (under 100 users, under 100k documents). Users upload documents, organize them in folders with tags and metadata, control access, search inside content (OCR included), and later preview, approve, audit and apply retention rules.
