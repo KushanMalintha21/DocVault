@@ -52,15 +52,15 @@ Needs Terraform 1.10 or newer and the AWS CLI signed in (`aws sso login --profil
 
 `backend.hcl` and `terraform.tfvars` are git-ignored. The lock file `.terraform.lock.hcl` is committed.
 
-## Creating a dev user
+## Creating the first user
+
+The API answers `401` for any Cognito user that has no row in its `users` table, so create the first Admin with the backend command, which creates (or links) the Cognito account and the row together:
 
 ```bash
-aws cognito-idp admin-create-user --user-pool-id <pool-id> \
-  --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true \
-  --desired-delivery-mediums EMAIL
+docker compose run --rm backend python -m app.cli.create_admin you@example.com --name "Your Name"
 ```
 
-Signing in works after that, but the API still answers `401` for a Cognito user it has no `users` row for, and the admin-invited provisioning that creates that row is not built yet (ROADMAP Phase 0). Until it is, `GET /me` only works for a user whose `cognito_sub` was inserted by hand.
+It needs real AWS credentials in `.env` (see [../backend/README.md](../backend/README.md)). Cognito emails you a temporary password; sign in through the Hosted UI and choose a new one. After that, invite everyone else with `POST /api/v1/admin/users`.
 
 ## CI
 

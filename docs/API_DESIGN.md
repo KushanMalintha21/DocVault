@@ -1,6 +1,6 @@
 # API Design
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [SECURITY.md](SECURITY.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_MODEL.md](DATA_MODEL.md), [SECURITY.md](SECURITY.md)
 
 The generated OpenAPI schema is the contract once the backend exists; this file records conventions and the planned endpoint surface.
 
@@ -46,6 +46,18 @@ The generated OpenAPI schema is the contract once the backend exists; this file 
 | Permissions | `GET/PUT /folders/{id}/permissions`, `GET/PUT /documents/{id}/permissions` | View and change ACL, set inheritance | owner |
 | Search | `GET /search` | `q`, `folder_id`, `tag`, `type`, `owner_id`, `from`, `to`, `meta.<key>` | authenticated (filtered) |
 | Trash | `GET /trash` | Items the user may restore | authenticated (filtered) |
+
+### Admin users (built)
+
+All three require the global `admin` role (403 otherwise; the denial is audited). Users are created only here (FR-AUTH-002).
+
+| Request | Response |
+| --- | --- |
+| `POST /admin/users` with `{ "email", "display_name", "role" }` (`role` defaults to `member`) | `201` with the user. Cognito creates the account and emails a temporary password; the API stores the user linked to Cognito's `sub`. `409` if the email already exists in DocVault or Cognito, `502` if Cognito fails, `503` if Cognito is not configured |
+| `GET /admin/users?limit=&cursor=` | `200` with `{ "items": [...], "next_cursor": ... }`, ordered by creation time. Default limit 50, maximum 200; `400` for an invalid cursor |
+| `PATCH /admin/users/{id}` with any of `display_name`, `role`, `is_active` | `200` with the user; `404` if unknown. Deactivating takes effect on the next API call (FR-AUTH-005) and also disables the Cognito account and revokes its refresh tokens. An Admin cannot deactivate or demote themselves (`409`), so the last Admin cannot lock everyone out. Reactivating enables the Cognito account first and returns `502` without changing anything if Cognito refuses |
+
+The user object is `{ id, email, display_name, role, is_active, created_at, last_login_at }`. Emails are stored in lower case. Unknown request fields are rejected with `422`. Audit actions: `user.invite`, `user.update`, `user.list` (with outcome `denied` for refusals).
 
 ### Later phases (planned; paths may change when designed)
 

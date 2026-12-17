@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. Format follows [Keep a Ch
 
 ### Added
 
+- 2026-12-18: Invited-user provisioning (FR-AUTH-002, FR-AUTH-005): `POST`, `GET` and `PATCH /api/v1/admin/users` (Admin only) and the `python -m app.cli.create_admin` command for the first Admin. Cognito creates the account and emails the invitation; the API links it to a `users` row, audits every change (including denied attempts) and refuses to let an Admin deactivate or demote themselves. Deactivation blocks the next API call and also disables the Cognito account. New `app/identity/` package is the only code that calls Cognito's admin API. 128 backend tests pass at 95% coverage. Not yet exercised against a real Cognito pool (none exists until the dev pool is applied). New optional settings `COGNITO_AWS_*` for local credentials.
+
+### Added (infrastructure)
+
 - 2026-12-18: Terraform for the dev Cognito user pool (`infra/`): a reusable `identity` module (user pool with Admin-only invitations, a public PKCE app client for the SPA, Hosted UI domain, TOTP-only MFA, no SMS and no advanced security so it stays free at this scale), the `environments/dev` root, and a one-time `bootstrap` root for the S3 state bucket (S3-native locking, no DynamoDB). CI gains a `terraform` job (`fmt -check` and `validate`, no AWS credentials). Validated and planned (4 resources) but **not applied**; applying needs the AWS account decision. SECURITY now states that MFA is TOTP only. `infra/README.md` documents setup and the current gap: the API returns 401 for a Cognito user without a `users` row until invited-user provisioning is built.
 
 ### Changed

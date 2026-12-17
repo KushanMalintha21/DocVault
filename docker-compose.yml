@@ -9,6 +9,10 @@ x-backend-env: &backend-env
   APP_DB_PASSWORD: ${APP_DB_PASSWORD}
   COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
   COGNITO_APP_CLIENT_ID: ${COGNITO_APP_CLIENT_ID:-}
+  # Real AWS credentials for inviting users (the keys below are LocalStack's fakes). Optional.
+  COGNITO_AWS_ACCESS_KEY_ID: ${COGNITO_AWS_ACCESS_KEY_ID:-}
+  COGNITO_AWS_SECRET_ACCESS_KEY: ${COGNITO_AWS_SECRET_ACCESS_KEY:-}
+  COGNITO_AWS_SESSION_TOKEN: ${COGNITO_AWS_SESSION_TOKEN:-}
   AWS_REGION: ap-south-1
   AWS_ENDPOINT_URL: http://localstack:4566
   AWS_ACCESS_KEY_ID: test
