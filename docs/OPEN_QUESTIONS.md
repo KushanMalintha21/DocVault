@@ -1,6 +1,6 @@
 # Open Questions and Decisions Log
 
-> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [adr/README.md](adr/README.md)
+> **Status:** Active | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [REQUIREMENTS.md](REQUIREMENTS.md), [adr/README.md](adr/README.md)
 
 Rule: do not guess an open item in code or docs. Work around it, or ask. When resolved, move the row to the Resolved table and link the ADR if one exists.
 
@@ -10,6 +10,7 @@ Rule: do not guess an open item in code or docs. Work around it, or ask. When re
 
 | ID | Question | Current default | Blocks |
 | --- | --- | --- | --- |
+| OQ-020 | The V-005 estimate is $91.70 a month before headroom and $101 to $105 with 10 to 15 percent, so it is at or just over the $100 budget. (1) Adopt the cost levers (API task on ARM at 0.25 vCPU and 0.5 GB brings it to about $78, or $90 with 15 percent) or raise the budget? (2) Does the $100 include tax? The estimate excludes it; if the account is billed with GST (about 18 percent) and the `docvault-monthly` budget counts tax, the real figure is higher | Plan with the cost levers; ADR-0007 stays Proposed until answered | Infrastructure build (Phase 0 exit) |
 | OQ-012 | Actual retention rules and legal drivers; who is the Records Manager. Answered "not known yet" on 2026-12-10 | Retention design stays fully configurable; gather rules from the business before Phase 3 | P3 |
 
 ## Phase 0 verification tasks (not questions, but must be confirmed before they are relied on)
@@ -20,7 +21,6 @@ These facts were assumed from general knowledge and must be checked against curr
 | --- | --- | --- |
 | V-002b | Size and archive limits of GuardDuty Malware Protection for S3 (maximum object size, behavior above it, encrypted or nested archives, the non-clean scan statuses). The AWS docs pages could not be read automatically; read the quotas page in the console or docs | Cap uploads below the limit, or mark such files `rejected` (already the design for non-clean results) |
 | V-003 | SES in `ap-south-1`: production access request (leaving sandbox) is approved | Start the request early in Phase 0; use in-app notifications only until approved |
-| V-005 | Monthly cost estimate for the minimal production footprint using the AWS Pricing Calculator | Reduce footprint or raise OQ-019 with the numbers |
 
 ## Resolved
 
@@ -56,3 +56,4 @@ These facts were assumed from general knowledge and must be checked against curr
 | R-029 (V-002) | GuardDuty Malware Protection for S3 works in `ap-south-1` (verified 2026-12-17: a protection plan went ACTIVE; a clean file returned `NO_THREATS_FOUND` and the EICAR test file `THREATS_FOUND` within about one second, as EventBridge events and as the object tag `GuardDutyMalwareScanStatus`). Event format recorded in PHASE0_SPIKE; the plan also scans and reports a `malware-protection-resource-validation-object` it creates, which the worker must ignore | 2026-12-17 | ARCHITECTURE 3.1, ADR-0005, PHASE0_SPIKE |
 | R-028 (OQ-019) | The $100/month budget is the total for the whole AWS account. The earlier project left no resources behind. A `docvault-monthly` budget with alerts at 80% and 100% (actual) and 100% (forecast) exists | 2026-12-17 | ADR-0007, PHASE0_SPIKE |
 | R-030 (V-004) | Uploads use a presigned PUT that signs `Content-Length`, `Content-Type` and `If-None-Match: *` (verified 2026-12-16: S3 rejects any other size or type with 403, and a replayed URL with 412). Presigned POST also works (range and type conditions) but was not chosen: it adds a `fields` object and range-only size. The API validates size (1 to 104857600 bytes) and type before signing; the documents bucket needs a CORS rule for the web origin allowing `PUT` with `content-type` and `if-none-match` | 2026-12-16 | ADR-0005, API_DESIGN §3, PHASE0_SPIKE |
+| R-031 (V-005) | Monthly cost for the minimal production footprint in `ap-south-1`, from the AWS price lists: $91.70 before headroom (ALB 23.29, Fargate API 18.93, RDS 17.95, public IPv4 11.15, everything else under $4 a line), $101 to $105 with 10 to 15 percent headroom, excluding tax. Assumptions, sensitivities and gaps are in PHASE0_SPIKE. Whether this is acceptable is OQ-020 | 2026-12-17 | ADR-0007, INFRASTRUCTURE §9, PHASE0_SPIKE |

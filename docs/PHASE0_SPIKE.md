@@ -1,6 +1,6 @@
 # Phase 0 Verification Spike
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [ROADMAP.md](ROADMAP.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [ROADMAP.md](ROADMAP.md), [INFRASTRUCTURE.md](INFRASTRUCTURE.md), [adr/0005-direct-s3-upload-and-sqs-worker.md](adr/0005-direct-s3-upload-and-sqs-worker.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
 
 Step-by-step checklist for V-001 to V-005 in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md). These facts were assumed, not verified, and the region, the upload design and the budget depend on them. Do this before writing production Terraform. Nothing here needs code from the repo, and the whole spike should cost well under a dollar.
 
@@ -71,22 +71,24 @@ Why: ADR-0007 is Proposed; the budget is about $100 in total and the unverified 
 
 | Item | Assumption | Monthly USD |
 | --- | --- | --- |
-| ALB | 1 load balancer, low traffic | |
-| Fargate API | 1 task, smallest practical size, always on | |
-| Fargate Spot worker | Mostly idle, a few hours a month | |
-| RDS PostgreSQL 16 | Smallest burstable instance, single-AZ, 20 GB storage, 7-day backups | |
-| Public IPv4 addresses | ALB subnets plus task addresses, count them | |
-| S3 documents | Estimate GB (for example 100 GB), requests low | |
-| S3 web bucket and CloudFront | Small SPA, low traffic | |
-| GuardDuty Malware Protection | GB scanned per month | |
-| Textract | Pages per month needing OCR (for example 2,000) | |
-| Cognito | Under 100 users | |
-| Route 53 and ACM | One hosted zone | |
-| KMS, SSM, ECR | A few keys, standard parameters, small images | |
-| CloudWatch Logs and alarms | 14-day retention, a handful of alarms | |
-| CloudTrail | One management-events trail | |
-| SES | A few hundred emails | |
-| **Total** | | |
+| ALB | 1 load balancer, low traffic | 23.29 |
+| Fargate API | 1 task, smallest practical size, always on | 18.93 |
+| Fargate Spot worker | Mostly idle, a few hours a month | 1.04 |
+| RDS PostgreSQL 16 | Smallest burstable instance, single-AZ, 20 GB storage, 7-day backups | 17.95 |
+| Public IPv4 addresses | ALB subnets plus task addresses, count them | 11.15 |
+| S3 documents | Estimate GB (for example 100 GB), requests low | 2.54 |
+| S3 web bucket and CloudFront | Small SPA, low traffic | 1.00 |
+| GuardDuty Malware Protection | GB scanned per month | 1.55 |
+| Textract | Pages per month needing OCR (for example 2,000) | 3.00 |
+| Cognito | Under 100 users | 0.00 |
+| Route 53 and ACM | One hosted zone | 0.50 |
+| KMS, SSM, ECR | A few keys, standard parameters, small images | 2.60 |
+| CloudWatch Logs and alarms | 14-day retention, a handful of alarms | 2.37 |
+| CloudTrail | One management-events trail | 0.10 |
+| SES | A few hundred emails | 0.06 |
+| Data transfer out (added) | 30 GB a month of downloads and API responses, not relying on the free 100 GB | 3.28 |
+| Staging on demand (added) | 24 hours a month | 2.34 |
+| **Total** | | **91.70** |
 
 - [ ] Add 10 to 15 percent headroom. Compare with $100.
 - [ ] If over budget: list what to drop first (smaller instances, fewer alarms, staging only on demand) or raise OQ-019 with these numbers before any infrastructure is built.
@@ -110,11 +112,11 @@ For each check, add a line below, then update the other documents.
 
 | Check | Date | Outcome | Notes |
 | --- | --- | --- | --- |
-| V-001 Textract | 2026-12-17 | Pass | Async job on a 1-page PDF in `ap-south-1` succeeded with 99.7 to 100% confidence. Limits from the AWS docs: PDF and TIFF 500 MB and 3,000 pages (async); JPEG and PNG 10 MB; sync is 1 page and 10 MB. GIF is not supported. Price found: $1.50 per 1,000 pages for Detect Document Text (US West (Oregon); the Mumbai price was not shown on the pricing page, so confirm it in the Pricing Calculator); free tier for new accounts is 1,000 pages a month for 3 months |
-| V-002 GuardDuty Malware Protection | 2026-12-17 | Pass (limits still to confirm, see V-002b) | A plan on a test bucket in `ap-south-1` went ACTIVE. Clean file: `NO_THREATS_FOUND`; EICAR: `THREATS_FOUND` (engine BITDEFENDER). Both events arrived about 1 second after upload and the objects were tagged `GuardDutyMalwareScanStatus`. Price from the pricing page: US East (N. Virginia) $0.09 per GB scanned and about $0.215 per 1,000 objects; free tier 1,000 requests and 1 GB a month; the Mumbai price was not shown, so confirm it in the Pricing Calculator. Not tested: unsupported, failed or oversized objects |
+| V-001 Textract | 2026-12-17 | Pass | Async job on a 1-page PDF in `ap-south-1` succeeded with 99.7 to 100% confidence. Limits from the AWS docs: PDF and TIFF 500 MB and 3,000 pages (async); JPEG and PNG 10 MB; sync is 1 page and 10 MB. GIF is not supported. Price found: $1.50 per 1,000 pages for Detect Document Text (US West (Oregon); the Mumbai price was not shown on the pricing page; the price list later confirmed $1.50 per 1,000 pages in Mumbai, see V-005); free tier for new accounts is 1,000 pages a month for 3 months |
+| V-002 GuardDuty Malware Protection | 2026-12-17 | Pass (limits still to confirm, see V-002b) | A plan on a test bucket in `ap-south-1` went ACTIVE. Clean file: `NO_THREATS_FOUND`; EICAR: `THREATS_FOUND` (engine BITDEFENDER). Both events arrived about 1 second after upload and the objects were tagged `GuardDutyMalwareScanStatus`. Price from the pricing page: US East (N. Virginia) $0.09 per GB scanned and about $0.215 per 1,000 objects; free tier 1,000 requests and 1 GB a month; the Mumbai price was not shown there; the price list later gave $0.1125 per GB and $0.000271 per request for Mumbai, see V-005. Not tested: unsupported, failed or oversized objects |
 | V-003 SES production access | | | |
 | V-004 Presigned PUT versus POST | 2026-12-16 | Pass: use presigned PUT (R-030) | Both enforce size and type in `ap-south-1`. A PUT with signed `Content-Length` and `Content-Type` accepts only that exact size and type (anything else is `403 SignatureDoesNotMatch`); a POST with `content-length-range` and a `Content-Type` condition rejects empty, oversized and wrong-type uploads with readable errors. PUT chosen: exact size, no API contract change, plain `fetch`, and `If-None-Match: *` blocks overwrites through a replayed URL. Browser uploads need a bucket CORS rule either way. Details below |
-| V-005 Cost estimate | | | |
+| V-005 Cost estimate | 2026-12-17 | Done: $91.70 a month, $101 to $105 with headroom (OQ-020 open) | Built from the public AWS price lists for `ap-south-1` (R-031). Right at the $100 budget once 10 to 15 percent headroom is added, so ADR-0007 stays Proposed until OQ-020 is answered. Details below |
 | OQ-019 Budget is the total | 2026-12-17 | Yes | Whole account; no resources from the earlier project. Budget `docvault-monthly` created |
 
 ### V-002 sample events (account ID and event ID removed)
@@ -219,3 +221,51 @@ Use a **presigned PUT** that signs `Content-Length`, `Content-Type` and `If-None
 - Cost of this choice: a PUT rejection is a generic `SignatureDoesNotMatch` instead of POST's readable errors, and the browser sends a CORS preflight. The API validates size and type before signing, so S3 only rejects tampering or client bugs, and the preflight is cached by `MaxAgeSeconds`.
 - The API must reject `size_bytes` below 1 and above 104857600, and types outside the allow-list, before signing. S3 enforces only the declared `Content-Type` header, not the bytes, so the worker still sniffs the content and re-checks size and SHA-256.
 - The documents bucket (and the local development origin) needs a CORS rule allowing `PUT` with headers `content-type` and `if-none-match`.
+
+### V-005 estimate details
+
+**Source.** The public AWS price-list files for `ap-south-1` (and the global files for CloudFront, Route 53 and Secrets Manager), downloaded on 2026-12-17; the files were published between 2026-11-04 and 2026-12-16. The AWS Pricing Calculator was not used, because the price lists are the same data and can be read without signing in. Prices are in USD, on-demand, and **exclude tax**. No free tier is relied on, except that Cognito's 10,000 free monthly users is permanent and not a 12-month offer. 730 hours a month.
+
+**Unit prices used (Mumbai).**
+
+| Item | Price |
+| --- | --- |
+| ALB | $0.0239 per hour plus $0.008 per LCU-hour (1 LCU assumed all month) |
+| Fargate (x86) | $0.04256 per vCPU-hour, $0.004655 per GB-hour; ARM $0.02383 and $0.00261 |
+| RDS PostgreSQL | `db.t4g.micro` $0.021 per hour, `db.t4g.small` $0.042 per hour; gp3 storage $0.131 per GB-month; backups above the free allocation $0.095 per GB-month |
+| Public IPv4 | $0.005 per address-hour ($3.65 a month) |
+| S3 Standard | $0.025 per GB-month; $0.005 per 1,000 PUT; $0.004 per 10,000 GET |
+| GuardDuty Malware Protection for S3 | $0.1125 per GB scanned (first 1 GB free); $0.000271 per request (first 1,000 free) |
+| Textract Detect Document Text (async and sync) | $1.50 per 1,000 pages |
+| CloudWatch | $0.67 per GB of logs ingested, $0.03 per GB-month stored, $0.10 per alarm |
+| KMS | $1 per key-month, $0.03 per 10,000 requests (20,000 a month free) |
+| Other | Route 53 $0.50 per zone; Secrets Manager $0.40 per secret; ECR $0.10 per GB-month; SES $0.00016 per email; data transfer out $0.1093 per GB beyond 100 GB a month free |
+
+**Usage assumptions (mine, not measured).** API task 0.5 vCPU and 1 GB, always on, x86. Worker 0.5 vCPU and 1 GB for 40 hours a month, priced at the on-demand rate. RDS `db.t4g.micro`, 20 GB. 100 GB of documents, 5,000 PUT and 50,000 GET requests a month on S3. 10 GB and 3,000 uploads scanned a month. 2,000 OCR pages. Public IPv4: 2 for the ALB, 1 for the API task, the worker's for 40 hours. 2 GB of logs and 10 alarms. 2 KMS keys. 400 emails. 30 GB a month of downloads and responses. Staging up for 24 hours a month.
+
+**Where the $91.70 goes.** ALB 23.29, Fargate API 18.93, RDS 17.95 and public IPv4 11.15 are about 78 percent of it. Everything else is under $4 a line.
+
+**Ways the number moves** (monthly change to the $91.70):
+
+| Change | Effect |
+| --- | --- |
+| API task on ARM (Graviton) | -8.33 (needs an arm64 image build in CI) |
+| API task at 0.25 vCPU and 0.5 GB | -9.47 on x86; with ARM as well, the API costs 5.30 instead of 18.93 (-13.63) |
+| ALB charged for less than 1 LCU | up to -5.84 |
+| RDS `db.t4g.small` instead of micro | +15.33 |
+| Second API task | +22.58 (task plus its IPv4 address) |
+| Multi-AZ RDS | +17.95 |
+| GuardDuty scanning 100 GB a month | +10.13 |
+| Textract on 20,000 pages a month | +27.00 |
+| One CloudWatch dashboard, if not in the free allowance | +3.00 |
+| Tax | not included (see OQ-020) |
+
+With the two Graviton and 0.25 vCPU changes together the total is about $78, or $90 with 15 percent headroom.
+
+**Not in the price lists or not counted:**
+- Fargate Spot (its price changes and is not in the list; the worker is priced at the on-demand rate, so this is conservative).
+- SQS (no regional price file; the first 1 million requests a month are free and this system will use far fewer).
+- Domain name registration (a separate Route 53 charge, about $1 a month for a common domain; V-003 already needs a domain).
+- Terraform state bucket, S3 access logs and CloudTrail log storage (a few cents).
+- Cognito SMS-based MFA. TOTP authenticator-app MFA is free; SMS goes through SNS and is billed per message, so choose TOTP (FR-AUTH-003 does not say which).
+- RDS `db.t4g.micro` has 1 GB of memory. It is the spike's stated assumption, but check it with a realistic data set before production; the next size up is +15.33 a month.

@@ -1,10 +1,10 @@
 # ADR-0007: Cost-constrained deployment profile
 
-> **Status:** Proposed | **Owner:** Project lead | **Last updated:** 2026-12-10 | **Related:** [../INFRASTRUCTURE.md](../INFRASTRUCTURE.md), [../SECURITY.md](../SECURITY.md), [0002-ecs-fargate-s3-cloudfront.md](0002-ecs-fargate-s3-cloudfront.md)
+> **Status:** Proposed | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [../INFRASTRUCTURE.md](../INFRASTRUCTURE.md), [../SECURITY.md](../SECURITY.md), [0002-ecs-fargate-s3-cloudfront.md](0002-ecs-fargate-s3-cloudfront.md)
 
 ## Context
 
-The AWS budget is about $100 per month, assumed to cover all environments (OQ-019). The team is one developer. The architecture in ADR-0002 (ALB, Fargate, RDS, S3, CloudFront, Cognito, SQS, Textract) is sound but its fixed costs alone approach this budget, particularly NAT gateways, Multi-AZ RDS, extra always-on tasks and a permanent staging environment. Prices were not verified; see V-005 in [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md).
+The AWS budget is about $100 per month, assumed to cover all environments (OQ-019). The team is one developer. The architecture in ADR-0002 (ALB, Fargate, RDS, S3, CloudFront, Cognito, SQS, Textract) is sound but its fixed costs alone approach this budget, particularly NAT gateways, Multi-AZ RDS, extra always-on tasks and a permanent staging environment. Prices were checked in V-005 (R-031): the estimate is $91.70 a month, $101 to $105 with headroom, which is at the budget; whether to accept it is OQ-020 in [../OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md).
 
 ## Decision
 
