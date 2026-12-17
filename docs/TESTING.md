@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [DEVELOPMENT.md](DEVELOPMENT.md), [SECURITY.md](SECURITY.md), [REQUIREMENTS.md](REQUIREMENTS.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-18 | **Related:** [DEVELOPMENT.md](DEVELOPMENT.md), [SECURITY.md](SECURITY.md), [REQUIREMENTS.md](REQUIREMENTS.md)
 
 ## 1. Principles
 
@@ -45,7 +45,7 @@ Backend integration tests run against a real PostgreSQL 16 (a Compose service lo
 | --- | --- | --- |
 | S3, SQS | LocalStack or `moto` | Real |
 | Textract | Fake `OcrProvider` returning fixed text | Real, small smoke test |
-| Cognito | Test JWTs signed with a test key and a stubbed JWKS (tests never need the network) | Real (production-like pool) |
+| Cognito | Test JWTs signed with a test key and a stubbed JWKS; the admin API (invite, disable) is a fake `IdentityProvider` in `tests/fakes.py`, and the real adapter is tested with botocore's stubber (tests never need the network) | Real (production-like pool) |
 | Malware scanner | Fake scanner reporting clean, infected, unsupported or failed on demand; tests cover quarantine and rejection paths (FR-DOC-010) | Real GuardDuty Malware Protection, with the EICAR test file |
 | Clock and IDs | Injectable | n/a |
 

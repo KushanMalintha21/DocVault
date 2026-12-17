@@ -33,12 +33,13 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["COGNITO_USER_POOL_ID"] = "ap-south-1_TESTPOOL"
 os.environ["COGNITO_APP_CLIENT_ID"] = "test-client-id"
 
-from app.api.deps import get_token_verifier  # noqa: E402
+from app.api.deps import get_identity_provider, get_token_verifier  # noqa: E402
 from app.core.security import TokenVerifier  # noqa: E402
 from app.db.bootstrap import app_role_name, bootstrap  # noqa: E402
 from app.db.session import get_session  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
+from tests.fakes import FakeIdentityProvider  # noqa: E402
 
 ISSUER = "https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_TESTPOOL"
 CLIENT_ID = "test-client-id"
@@ -167,7 +168,14 @@ async def make_user(db_session: AsyncSession) -> Callable[..., Awaitable[User]]:
 
 
 @pytest.fixture
-async def client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
+def fake_idp() -> FakeIdentityProvider:
+    return FakeIdentityProvider()
+
+
+@pytest.fixture
+async def client(
+    db_session: AsyncSession, fake_idp: FakeIdentityProvider
+) -> AsyncIterator[AsyncClient]:
     async def _session_override() -> AsyncIterator[AsyncSession]:
         yield db_session
 
@@ -175,6 +183,7 @@ async def client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
     app.dependency_overrides[get_token_verifier] = lambda: TokenVerifier(
         ISSUER, CLIENT_ID, _resolve_test_key
     )
+    app.dependency_overrides[get_identity_provider] = lambda: fake_idp
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
     app.dependency_overrides.clear()

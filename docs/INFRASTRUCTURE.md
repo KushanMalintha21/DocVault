@@ -29,7 +29,7 @@ Phase 0 verification before relying on regional services: V-001 (Textract), V-00
 | Malware scanning | GuardDuty Malware Protection for S3 | Scan result events routed through EventBridge to SQS |
 | Queues | SQS standard queues + DLQ | `ingest` (scan results), `extract` |
 | OCR | Textract | Called by the worker only, after native extraction fails |
-| Identity | Cognito user pool + app client (PKCE) | Hosted UI domain; separate dev and production pools |
+| Identity | Cognito user pool + app client (PKCE) | Hosted UI domain; separate dev and production pools. The API task role may call the Cognito admin actions listed in SECURITY section 2 on its pool |
 | Secrets | SSM Parameter Store SecureString | Secrets Manager only where a service requires it (for example RDS managed password) |
 | Images | ECR | Scan on push; lifecycle policy keeps only recent images |
 | Email (P2) | SES | Production access request needed (V-003) |

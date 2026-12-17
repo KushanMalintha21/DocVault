@@ -23,7 +23,7 @@ docker compose run --rm backend alembic upgrade head
 
 `docker compose up` first runs a one-off `db-bootstrap` service that creates the restricted application role (`docvault_app`, password `APP_DB_PASSWORD` in `.env`). The API and worker connect as that role; migrations run as the owner through `MIGRATION_DATABASE_URL`. Copy any new variables from `.env.example` into your `.env` when it changes.
 
-Frontend on `http://localhost:5173` (this exact origin is the allowed callback URL in the dev Cognito pool), API on `http://localhost:8000` (OpenAPI at `/docs`). Ports may change; this file and the Cognito app client must be updated if they do. `.env` must hold the dev Cognito pool and client IDs (never secrets in git); create the pool and read the IDs from `terraform output` as described in [../infra/README.md](../infra/README.md). Locally the worker uses the fake OCR provider and fake malware scanner.
+Frontend on `http://localhost:5173` (this exact origin is the allowed callback URL in the dev Cognito pool), API on `http://localhost:8000` (OpenAPI at `/docs`). Ports may change; this file and the Cognito app client must be updated if they do. `.env` must hold the dev Cognito pool and client IDs (never secrets in git); create the pool and read the IDs from `terraform output` as described in [../infra/README.md](../infra/README.md), then create the first Admin with `python -m app.cli.create_admin` (same file). Locally the worker uses the fake OCR provider and fake malware scanner.
 
 ## 3. Repository layout
 

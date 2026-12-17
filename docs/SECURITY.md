@@ -22,7 +22,9 @@ Baseline: OWASP Top 10 and ASVS Level 2 as guidance (NFR-SEC-004), with no speci
 - API validates signature (JWKS), `iss`, `client_id`, `exp` and `token_use=access` on every request.
 - Tokens are held in memory only, never in `localStorage` or `sessionStorage`, and all token logic lives in one frontend module ([ADR-0008](adr/0008-browser-and-local-development-authentication.md)). A page reload re-authenticates through the Hosted UI.
 - Local development uses a separate shared dev Cognito pool. There is no auth bypass or dev-only issuer in the code.
-- Users are admin-invited and Cognito-only; there is no external identity provider.
+- Users are admin-invited and Cognito-only; there is no external identity provider. An Admin invites a user through `POST /admin/users`; Cognito emails a temporary password and the user must choose a new one at first sign-in. The first Admin is created with `python -m app.cli.create_admin` by someone with database and AWS access.
+- The API's task role needs only these Cognito actions on the one user pool: `AdminCreateUser`, `AdminGetUser`, `AdminEnableUser`, `AdminDisableUser`, `AdminUserGlobalSignOut` and `AdminDeleteUser` (the last undoes an invitation whose database write failed).
+- An Admin cannot deactivate or demote their own account. Deactivation blocks the next API call through the database flag and also disables the Cognito account and revokes its refresh tokens; the database flag is authoritative if Cognito is unreachable.
 
 ## 3. Authorization
 

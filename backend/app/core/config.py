@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     # request is rejected (fail closed).
     cognito_user_pool_id: str | None = None
     cognito_app_client_id: str | None = None
+    # Credentials for the Cognito admin calls (inviting and disabling users). Leave unset on AWS,
+    # where the task role is used. Locally, Compose gives the container fake S3 and SQS keys, so
+    # real credentials for Cognito must be supplied here (see backend README).
+    cognito_aws_access_key_id: str | None = None
+    cognito_aws_secret_access_key: SecretStr | None = None
+    cognito_aws_session_token: SecretStr | None = None
 
     aws_region: str = "ap-south-1"
     # Set only for local development (LocalStack); leave empty on AWS.

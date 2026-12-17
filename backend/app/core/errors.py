@@ -26,6 +26,33 @@ class Forbidden(DomainError):
     title = "Forbidden"
 
 
+class BadRequest(DomainError):
+    status = 400
+    title = "Bad request"
+
+
+class NotFound(DomainError):
+    status = 404
+    title = "Not found"
+
+
+class Conflict(DomainError):
+    status = 409
+    title = "Conflict"
+
+
+class IdentityProviderError(DomainError):
+    """The identity provider (Cognito) failed or refused a call the API needs."""
+
+    status = 502
+    title = "Identity provider error"
+
+
+class ServiceUnavailable(DomainError):
+    status = 503
+    title = "Service unavailable"
+
+
 def problem(
     status: int, title: str, detail: str, headers: dict[str, str] | None = None
 ) -> JSONResponse:
