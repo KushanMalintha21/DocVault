@@ -1,6 +1,6 @@
 # Infrastructure and Deployment
 
-> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-16 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
+> **Status:** Draft | **Owner:** Project lead | **Last updated:** 2026-12-17 | **Related:** [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [adr/0002-ecs-fargate-s3-cloudfront.md](adr/0002-ecs-fargate-s3-cloudfront.md), [adr/0006-terraform-for-iac.md](adr/0006-terraform-for-iac.md), [adr/0007-cost-constrained-deployment-profile.md](adr/0007-cost-constrained-deployment-profile.md)
 
 Region is `ap-south-1` (Mumbai). Because of the roughly $100/month budget, the deployment follows the cost-constrained profile in [ADR-0007](adr/0007-cost-constrained-deployment-profile.md). Where this file differs from a "textbook" setup, the reason is cost, and the upgrade path is listed in section 9.
 
@@ -116,9 +116,9 @@ A single-AZ database means an AZ outage causes downtime until restored; this is 
 
 Budget: about $100 per month in total (NFR-COST-001, OQ-019).
 
-Main cost drivers in this design: the ALB, RDS, Fargate tasks, public IPv4 addresses, GuardDuty Malware Protection (per GB scanned) and Textract (per page). CloudFront, Cognito, SQS, S3 and SSM are expected to be small at this scale.
+Main cost drivers in this design: the ALB (about $23 a month), the API Fargate task ($19), RDS ($18) and public IPv4 addresses ($11), together about 78 percent of the total. GuardDuty Malware Protection (per GB scanned) and Textract (per page) are small at the assumed volumes but scale with usage. CloudFront, Cognito, SQS, S3 and SSM are small at this scale.
 
-My rough, **unverified** estimate for a minimal production-only footprint is $70 to $110 per month, so there is little headroom. Phase 0 must produce a real estimate with the AWS Pricing Calculator (V-005) before infrastructure is built.
+The V-005 estimate (R-031, from the AWS price lists for `ap-south-1`, excluding tax) is **$91.70 per month** for the minimal production footprint plus a few hours of staging, and $101 to $105 with 10 to 15 percent headroom. That is at or just over the budget, so it is open question OQ-020. The assumptions and what moves the number are in [PHASE0_SPIKE.md](PHASE0_SPIKE.md) (V-005 estimate details). The cheapest changes are running the API task on ARM (Graviton) and at 0.25 vCPU and 0.5 GB, which together bring the total to about $78.
 
 Cost controls already in the design: native text extraction before Textract, worker on Fargate Spot scaling to zero, no NAT, no WAF, ephemeral staging, short log retention, ECR lifecycle policy, and budget alerts.
 
