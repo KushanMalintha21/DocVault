@@ -23,6 +23,10 @@ Production, staging, network, database, storage and compute roots come later (se
 - Deletion protection is on, so `terraform destroy` fails until the pool is explicitly unprotected. Recreating the pool changes its IDs and loses its users.
 - No advanced security features and no SMS, so the cost stays at the free monthly-user allowance.
 
+## Current state
+
+No AWS resources exist. The dev Cognito pool, the Terraform state bucket and the `docvault-monthly` budget were deleted on 2026-12-18 when the project was stopped. The setup below recreates the state bucket and the dev pool (the bucket and the pool both have deletion safeguards, so removing them again means turning those off first: set `deletion_protection = "INACTIVE"` and apply, empty every version in the bucket, and set `prevent_destroy = false`).
+
 ## First-time setup
 
 Needs Terraform 1.10 or newer and the AWS CLI signed in (`aws sso login --profile <profile>`, then `export AWS_PROFILE=<profile>`). Everything is in `ap-south-1`.
